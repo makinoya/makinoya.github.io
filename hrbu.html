@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR CONTROL BUREAU // 人力资源控制局 v1.0</title>
+  <style>
+    /* ==========================================================================
+       Windows 98 经典复古终端样式体系
+       ========================================================================== */
+    :root {
+      --win-bg: #c0c0c0;
+      --win-dark: #808080;
+      --win-darker: #404040;
+      --win-light: #ffffff;
+      --win-blue: #000080;
+      --win-blue-grad: linear-gradient(90deg, #000080, #1084d0);
+      --font-main: "Tahoma", "Microsoft YaHei", "PingFang SC", sans-serif;
+      --font-mono: "Consolas", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #008080; /* 经典 Win98 蓝绿桌面底色 */
+      font-family: var(--font-main);
+      font-size: 12px;
+      color: #000000;
+      overflow-x: hidden;
+    }
+
+    /* 经典立体凸起与凹陷边框 */
+    .win-outset {
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+    }
+
+    .win-inset {
+      background: #ffffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .win-inset-gray {
+      background: #d4d0c8;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    /* 经典按钮 */
+    .win-btn {
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      padding: 4px 10px;
+      font-family: var(--font-main);
+      font-size: 12px;
+      color: #000;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .win-btn:active:not(:disabled) {
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      transform: translate(1px, 1px);
+    }
+
+    .win-btn:disabled {
+      color: #777;
+      cursor: not-allowed;
+    }
+
+    .win-btn-primary {
+      background: #d0e2ff;
+      font-weight: bold;
+      color: #000080;
+    }
+
+    .win-btn-start {
+      background: #c8f7c5;
+      font-weight: bold;
+      color: #004d00;
+    }
+
+    .win-btn-danger {
+      background: #f5d0d0;
+      color: #800000;
+    }
+
+    /* 主窗口布局 */
+    .desktop-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100vh;
+      padding: 6px 6px 34px 6px;
+    }
+
+    .main-window {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .title-bar {
+      background: var(--win-blue-grad);
+      color: #ffffff;
+      padding: 4px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 顶部 HUD 4栏指标 */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: var(--win-bg);
+      border-bottom: 2px solid var(--win-dark);
+    }
+
+    .hud-box {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 58px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e0e0e0;
+      border: 1px solid #666;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.15s linear;
+    }
+
+    /* 经典三栏主体工作区 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr 290px;
+      gap: 6px;
+      padding: 6px;
+      flex: 1;
+      min-height: 520px;
+    }
+
+    .panel-box {
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #000080;
+      color: #fff;
+      padding: 3px 6px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    /* 左侧工位卡片 */
+    .slots-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .emp-card {
+      padding: 6px;
+      background: #e6e4de;
+    }
+
+    .emp-card.alert-border {
+      border: 2px solid #d9534f;
+      background: #fff5f5;
+    }
+
+    .emp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      background: #d8e4f8;
+      border: 1px solid #7a96c2;
+      color: #002b66;
+      font-size: 10px;
+      padding: 0 4px;
+      margin-right: 3px;
+    }
+
+    /* 中央监控 + 组合技 + 休息室 + 日志 */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      background: #1b2836;
+    }
+
+    #office-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .log-box {
+      flex: 1;
+      min-height: 120px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #11161d;
+      color: #d8e2ec;
+    }
+
+    .log-line { margin-bottom: 3px; }
+    .log-syn { color: #5ef2d6; }
+    .log-warn { color: #ff8a80; }
+    .log-normal { color: #cfd8dc; }
+
+    /* 右侧简历池 */
+    .market-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .resume-card {
+      padding: 6px;
+      background: #f2f0ea;
+    }
+
+    /* 底部 Win98 任务栏 */
+    .taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 6px;
+      z-index: 900;
+    }
+
+    /* 教程聚光灯高亮 */
+    .tutorial-highlight {
+      outline: 3px solid #ff4081 !important;
+      box-shadow: 0 0 14px rgba(255, 64, 129, 0.75) !important;
+      position: relative;
+      z-index: 50;
+    }
+
+    /* 弹窗遮罩 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-win {
+      width: 100%;
+      max-width: 540px;
+      background: var(--win-bg);
+    }
+
+    /* 居中 UUZ 新手引导弹窗 */
+    #uuz-guide-box {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92%;
+      max-width: 470px;
+      z-index: 1100;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 980px) {
+      .hud-grid { grid-template-columns: repeat(2, 1fr); }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-shell">
+    <div class="main-window win-outset">
+      <!-- 顶部 Win98 标题栏 -->
+      <div class="title-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>🖥️ HR_CONTROL_BUREAU.EXE // 人力资源控制局</span>
+          <span id="stage-badge" style="background:#ffff00; color:#000080; padding:1px 6px; font-size:11px; border:1px solid #000; font-family:var(--font-mono);">STAGE 1/7 · Q1</span>
+          <select id="level-select" class="win-inset" style="font-size:11px; padding:1px 4px;" onchange="jumpToLevel(Number(this.value))"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <button id="btn-audio-toggle" class="win-btn" onclick="toggleAudioMute()">🔊 音效: 开</button>
+          <button class="win-btn" onclick="openDossierModal()">📋 员工档案</button>
+          <button class="win-btn" onclick="startUuzTutorial(true)">🎀 呼叫 UUZ 引导</button>
+          <button id="btn-start-pause" class="win-btn win-btn-start" onclick="togglePause()">▶ 开始本轮运营</button>
+          <button class="win-btn" onclick="resetGame(gameState.level, false)">↻ 重置本关</button>
+        </div>
+      </div>
+
+      <!-- 顶部 4 格状态仪表盘 -->
+      <div class="hud-grid" id="hud-panel">
+        <div class="win-inset-gray hud-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>💰 部门净盈利 / 目标</strong>
+            <span id="hud-profit" style="font-weight:bold; font-size:13px; color:#006600;">$200 / $1,000</span>
+          </div>
+          <div id="hud-rate" style="font-size:11px; color:#333;">营收 +$0/s | 工资 -$0/s | 净 +$0/s</div>
+          <div class="progress-track">
+            <div id="hud-profit-bar" class="progress-fill" style="width:20%; background:#2e7d32;"></div>
+          </div>
+          <div id="hud-profit-pct" style="font-size:10px; color:#555;">完成度 20%</div>
+        </div>
+
+        <div class="win-inset-gray hud-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>⚖️ 办公室秩序稳定度</strong>
+            <span id="hud-stab" style="font-weight:bold; font-size:13px; color:#006600;">85%</span>
+          </div>
+          <div style="font-size:11px; color:#333;">归 0% 则全员罢工，请维持办公秩序稳定</div>
+          <div class="progress-track">
+            <div id="hud-stab-bar" class="progress-fill" style="width:85%; background:#2e7d32;"></div>
+          </div>
+        </div>
+
+        <div class="win-inset-gray hud-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>⏳ 季度考核倒计时</strong>
+            <span id="hud-timer" style="font-weight:bold; font-size:14px; font-family:var(--font-mono); color:#000080;">60.0s</span>
+          </div>
+          <div id="hud-stage-desc" style="font-size:11px; color:#333;">战前编队阶段：请先调整座位并点击【▶ 开始本轮运营】</div>
+        </div>
+
+        <div class="win-inset-gray hud-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>💡 神秘灵感储备</strong>
+            <span id="hud-idea-inline" style="font-weight:bold; font-size:14px; color:#6a1b9a;">💡 1</span>
+          </div>
+          <button id="btn-idea-shop" class="win-btn win-btn-primary" style="width:100%; margin-top:4px;" onclick="openIdeaShopModal()">
+            🛒 灵感商店
+          </button>
+        </div>
+      </div>
+
+      <!-- 经典三栏主体工作区 -->
+      <div class="workspace-grid">
+        <!-- 左栏：在岗工位编制 -->
+        <div class="win-outset panel-box" id="left-slots-panel">
+          <div class="panel-header">
+            <span>🏢 在岗工位编制（邻座触发组合技）</span>
+            <span id="slots-cap-badge" style="font-size:11px;">0 / 2 工位</span>
+          </div>
+          <div id="slots-container" class="slots-scroll"></div>
+        </div>
+
+        <!-- 中栏：实时监控画布 + 激活组合技 + 待命休息室 + 终端日志 -->
+        <div class="center-col">
+          <div class="win-outset panel-box" style="padding:4px;">
+            <div class="panel-header" style="margin-bottom:4px;">
+              <span>📹 办公室实时监控大屏</span>
+              <span style="font-size:11px;">全员蓄力条正向涨至 100% 触发核心技能</span>
+            </div>
+            <!-- 醒目的人事离职实时通告横幅 -->
+            <div id="departure-banner" style="display:none; background:#fff3cd; border:1px solid #d32f2f; color:#8e0000; padding:4px 8px; margin-bottom:4px; font-size:11.5px; font-weight:bold; justify-content:space-between; align-items:center;">
+              <span id="departure-banner-text"></span>
+              <button class="win-btn" style="padding:0 5px; font-size:10px;" onclick="document.getElementById('departure-banner').style.display='none'">✕</button>
+            </div>
+            <div class="win-inset canvas-wrapper">
+              <canvas id="office-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="win-outset panel-box" style="padding:5px;">
+            <div class="panel-header" style="margin-bottom:4px;">
+              <span>⚡ 已激活的邻座组合反应</span>
+              <span id="synergy-count" style="font-size:11px;">0 项组合生效</span>
+            </div>
+            <div id="synergy-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+          </div>
+
+          <div class="win-outset panel-box" id="bench-panel" style="padding:5px;">
+            <div class="panel-header" style="margin-bottom:4px; background:#3b3054;">
+              <span>🛋️ 待命员工休息室（跨关卡永久保留 · 免发工资）</span>
+              <span id="bench-count" style="font-size:11px;">0 人待命中</span>
+            </div>
+            <div id="bench-list" style="display:flex; flex-wrap:wrap; gap:5px; max-height:76px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="win-outset panel-box" style="flex:1; padding:5px;">
+            <div class="panel-header" style="margin-bottom:4px; background:#263238;">
+              <span>📟 部门收容终端日志</span>
+              <span style="font-size:11px;">SYSTEM LOG</span>
+            </div>
+            <div id="terminal-log" class="win-inset log-box"></div>
+          </div>
+        </div>
+
+        <!-- 右栏：猎头人才简历池 -->
+        <div class="win-outset panel-box" id="market-panel">
+          <div class="panel-header">
+            <span>🗂️ 猎头简历池</span>
+            <button class="win-btn" style="padding:1px 6px; font-size:11px;" onclick="refreshMarket(true)">🔄 刷新 (-$40)</button>
+          </div>
+          <div style="font-size:11px; color:#444; margin-bottom:5px;">
+            招聘的员工将永久纳入部门编制，过关可继承至下一阶段。
+          </div>
+          <div id="market-list" class="market-scroll"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Win98 任务栏 -->
+  <div class="taskbar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="win-btn" style="padding:1px 8px; font-weight:bold;" onclick="startUuzTutorial(true)">🪟 开始 / UUZ帮助</button>
+      <span id="taskbar-stage-info" style="font-size:11px; color:#222;">当前关卡: Q1 试点启动</span>
+    </div>
+    <div class="win-inset-gray" style="padding:1px 8px; font-size:11px;" id="win-clock">02:40</div>
+  </div>
+
+  <!-- 居中 UUZ 新手引导弹窗（可爱三无系秘书） -->
+  <div id="uuz-guide-box" class="win-outset">
+    <div class="title-bar" style="background:linear-gradient(90deg, #6a1b9a, #d81b60);">
+      <span>🎀 专属秘书 UUZ · 战前简报</span>
+      <span id="uuz-step-badge" style="font-size:11px;">阶段 1 / 8</span>
+    </div>
+    <div style="padding:10px; display:flex; gap:10px; align-items:flex-start; background:#f8f4f6;">
+      <!-- 可爱粉色短发三无系秘书 UUZ SVG 像素风立绘 -->
+      <svg width="68" height="76" viewBox="0 0 34 38" style="flex-shrink:0; border:2px solid #888; background:#ffeef6;">
+        <!-- 呆毛 -->
+        <rect x="16" y="1" width="2" height="3" fill="#ff80ab"/>
+        <rect x="18" y="2" width="2" height="2" fill="#ff80ab"/>
+        <!-- 粉色短发后发 -->
+        <rect x="7" y="5" width="20" height="16" fill="#ff94c2"/>
+        <rect x="6" y="8" width="22" height="12" fill="#ff94c2"/>
+        <!-- 脸蛋 -->
+        <rect x="9" y="9" width="16" height="12" fill="#ffe6dc"/>
+        <!-- 齐刘海 -->
+        <rect x="8" y="6" width="18" height="5" fill="#ff80ab"/>
+        <rect x="12" y="11" width="3" height="2" fill="#ff80ab"/>
+        <rect x="19" y="11" width="3" height="2" fill="#ff80ab"/>
+        <!-- 蓝色发卡 -->
+        <rect x="22" y="8" width="4" height="2" fill="#29b6f6"/>
+        <!-- 三无系淡定大眼睛 -->
+        <rect x="11" y="14" width="3" height="3" fill="#311b92"/>
+        <rect x="11" y="14" width="1" height="1" fill="#ffffff"/>
+        <rect x="20" y="14" width="3" height="3" fill="#311b92"/>
+        <rect x="20" y="14" width="1" height="1" fill="#ffffff"/>
+        <!-- 淡淡腮红 -->
+        <rect x="10" y="17" width="2" height="1" fill="#ff8a80"/>
+        <rect x="22" y="17" width="2" height="1" fill="#ff8a80"/>
+        <!-- 小巧淡定嘴巴 -->
+        <rect x="16" y="18" width="2" height="1" fill="#c2185b"/>
+        <!-- 秘书制服与领结 -->
+        <rect x="8" y="22" width="18" height="14" fill="#2c3e50"/>
+        <rect x="14" y="22" width="6" height="14" fill="#ffffff"/>
+        <rect x="15" y="23" width="4" height="2" fill="#e91e63"/>
+        <rect x="16" y="25" width="2" height="4" fill="#e91e63"/>
+      </svg>
+
+      <div style="flex:1;">
+        <div id="uuz-guide-title" style="font-weight:bold; font-size:13px; color:#880e4f; margin-bottom:5px;"></div>
+        <div id="uuz-guide-text" style="font-size:12px; line-height:1.55; color:#222; min-height:66px;"></div>
+      </div>
+    </div>
+    <div style="padding:6px 10px; background:#e0e0e0; border-top:1px solid #999; display:flex; justify-content:space-between;">
+      <button class="win-btn" onclick="endUuzTutorial()">跳过说明</button>
+      <div style="display:flex; gap:6px;">
+        <button id="uuz-prev-btn" class="win-btn" onclick="stepUuzTutorial(-1)">◀ 上一步</button>
+        <button id="uuz-next-btn" class="win-btn win-btn-primary" onclick="stepUuzTutorial(1)">下一步 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 灵感商店弹窗 -->
+  <div id="idea-shop-modal" class="modal-backdrop">
+    <div class="win-outset modal-win">
+      <div class="title-bar">
+        <span>🛒 神秘灵感商店（开启时自动暂停）</span>
+        <button class="win-btn" style="padding:0 6px;" onclick="closeIdeaShopModal()">✕</button>
+      </div>
+      <div style="padding:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #999;">
+          <span>可用灵感储备（由辽宁 50% 赌局、四川在岗、湖南热搜或组合技产出）：</span>
+          <strong id="shop-idea-count" style="font-size:15px; color:#6a1b9a;">💡 0</strong>
+        </div>
+
+        <!-- 选项 1：1点灵感抽取随机事件 -->
+        <div class="win-inset-gray" style="padding:8px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong>🎲 选项一：办公室随机事件（消耗 1💡）</strong>
+            <button id="shop-btn-event" class="win-btn win-btn-primary" onclick="buyIdeaRandomEvent()">消耗 1💡 抽取随机事件</button>
+          </div>
+          <div id="shop-event-result" style="padding:6px; font-size:12px; line-height:1.5;"></div>
+        </div>
+
+        <!-- 选项 2：2点灵感猎头定向招募 -->
+        <div class="win-inset-gray" style="padding:8px; margin-bottom:8px;">
+          <div style="margin-bottom:6px;">
+            <strong>🎯 选项二：猎头定向招募（消耗 2💡 · 自选指定省份入职）</strong>
+          </div>
+          <div id="shop-headhunt-list" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+        </div>
+
+        <div style="text-align:right;">
+          <button class="win-btn" onclick="closeIdeaShopModal()">关闭商店</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 员工机密档案弹窗 -->
+  <div id="dossier-modal" class="modal-backdrop">
+    <div class="win-outset modal-win" style="max-width:600px;">
+      <div class="title-bar">
+        <span>📋 部门机密员工档案与生平记录</span>
+        <button class="win-btn" style="padding:0 6px;" onclick="closeDossierModal()">✕</button>
+      </div>
+      <div style="padding:10px;">
+        <div id="dossier-tabs" style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #999;"></div>
+        <div id="dossier-content" class="win-inset" style="padding:10px; line-height:1.55;"></div>
+        <div style="text-align:right; margin-top:8px;">
+          <button class="win-btn" onclick="closeDossierModal()">关闭档案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每关新人解锁简报弹窗 -->
+  <div id="briefing-modal" class="modal-backdrop">
+    <div class="win-outset modal-win">
+      <div class="title-bar" style="background:linear-gradient(90deg, #004d40, #00897b);">
+        <span id="briefing-title">🆕 新人解锁简报</span>
+        <button class="win-btn" style="padding:0 6px;" onclick="closeNewEmployeeBriefing()">✕</button>
+      </div>
+      <div style="padding:10px;">
+        <div id="briefing-content" class="win-inset" style="padding:10px;"></div>
+        <div style="text-align:right; margin-top:8px;">
+          <button class="win-btn win-btn-primary" onclick="closeNewEmployeeBriefing()">确认并开始战前编队</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关卡结算弹窗 -->
+  <div id="end-modal" class="modal-backdrop">
+    <div class="win-outset modal-win">
+      <div id="end-titlebar" class="title-bar">
+        <span id="end-title">季度审计结算</span>
+      </div>
+      <div style="padding:12px;">
+        <div id="end-body" class="win-inset" style="padding:10px; line-height:1.6;"></div>
+        <div id="end-actions" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ==========================================================================
+     0. 复古 Win98 / 8-bit 合成音效与背景音乐引擎（纯 Web Audio API，零外部依赖）
+     ========================================================================== */
+  const RetroAudio = {
+    ctx: null,
+    muted: false,
+    bgmTimer: null,
+    bgmStep: 0,
+    // 轻快复古办公终端循环旋律（频率 Hz，0 为休止符）
+    melodyNotes: [
+      523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+      440.00, 523.25, 587.33, 0, 659.25, 0, 523.25, 0,
+      587.33, 0, 698.46, 659.25, 587.33, 0, 493.88, 0,
+      523.25, 0, 392.00, 0, 523.25, 0, 0, 0
+    ],
+    bassNotes: [
+      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      146.83, 0, 220.00, 0, 164.81, 0, 196.00, 0,
+      146.83, 0, 196.00, 0, 146.83, 0, 196.00, 0,
+      130.81, 0, 196.00, 0, 130.81, 0, 0, 0
+    ],
+
+    ensureContext() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (!this.bgmTimer && this.ctx) {
+        this.startBgmLoop();
+      }
+    },
+
+    playTone(freq, duration = 0.1, type = 'square', gainVal = 0.05, delay = 0, slideTo = null) {
+      if (this.muted || !freq) return;
+      this.ensureContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    },
+
+    startBgmLoop() {
+      this.bgmTimer = setInterval(() => {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const idx = this.bgmStep % this.melodyNotes.length;
+        const mFreq = this.melodyNotes[idx];
+        const bFreq = this.bassNotes[idx];
+        // 运营中音量正常，暂停或弹窗时自动转为更轻柔的待机音量
+        const isActive = typeof gameState !== 'undefined' && gameState.roundStarted && !gameState.paused && !gameState.ended;
+        const volScale = isActive ? 1.0 : 0.42;
+
+        if (mFreq > 0) {
+          this.playTone(mFreq, 0.16, 'triangle', 0.022 * volScale, 0);
+        }
+        if (bFreq > 0) {
+          this.playTone(bFreq, 0.2, 'sine', 0.028 * volScale, 0);
+        }
+        this.bgmStep++;
+      }, 240);
+    },
+
+    // 各类复古场景音效
+    click() {
+      this.playTone(920, 0.035, 'square', 0.025, 0, 680);
+    },
+    hire() {
+      this.playTone(523.25, 0.08, 'triangle', 0.06, 0);
+      this.playTone(659.25, 0.08, 'triangle', 0.06, 0.07);
+      this.playTone(783.99, 0.14, 'triangle', 0.065, 0.14);
+    },
+    synergy() {
+      this.playTone(587.33, 0.08, 'sine', 0.055, 0);
+      this.playTone(880.00, 0.15, 'triangle', 0.06, 0.07);
+    },
+    idea() {
+      this.playTone(783.99, 0.07, 'sine', 0.06, 0);
+      this.playTone(1046.50, 0.09, 'sine', 0.065, 0.06);
+      this.playTone(1318.51, 0.18, 'sine', 0.07, 0.13);
+    },
+    scold() {
+      this.playTone(260, 0.11, 'sawtooth', 0.055, 0, 150);
+      this.playTone(210, 0.12, 'sawtooth', 0.05, 0.09, 120);
+    },
+    warn() {
+      this.playTone(330, 0.12, 'sawtooth', 0.055, 0);
+      this.playTone(233.08, 0.22, 'sawtooth', 0.06, 0.11, 165);
+    },
+    win() {
+      this.playTone(523.25, 0.1, 'triangle', 0.07, 0);
+      this.playTone(659.25, 0.1, 'triangle', 0.07, 0.1);
+      this.playTone(783.99, 0.1, 'triangle', 0.07, 0.2);
+      this.playTone(1046.50, 0.32, 'triangle', 0.08, 0.3);
+    },
+    lose() {
+      this.playTone(392.00, 0.16, 'sawtooth', 0.055, 0);
+      this.playTone(369.99, 0.16, 'sawtooth', 0.055, 0.16);
+      this.playTone(349.23, 0.16, 'sawtooth', 0.055, 0.32);
+      this.playTone(311.13, 0.36, 'sawtooth', 0.06, 0.48, 220);
+    }
+  };
+
+  function toggleAudioMute() {
+    RetroAudio.muted = !RetroAudio.muted;
+    const btn = document.getElementById('btn-audio-toggle');
+    if (btn) {
+      btn.textContent = RetroAudio.muted ? '🔇 音效: 关' : '🔊 音效: 开';
+    }
+    if (!RetroAudio.muted) {
+      RetroAudio.ensureContext();
+      RetroAudio.click();
+    }
+  }
+
+  // 全局绑定首次点击唤醒 Web Audio 与按钮微动音效
+  document.addEventListener('pointerdown', (e) => {
+    RetroAudio.ensureContext();
+    if (e.target && e.target.closest('button, select')) {
+      RetroAudio.click();
+    }
+  }, true);
+
+  /* ==========================================================================
+     1. 10 省差异化员工原型配置（全员正向 0% -> 100% 蓄力条）
+     ========================================================================== */
+  const ARCHETYPES = {
+    liaoning: {
+      code: 'HR-001',
+      name: '辽宁老铁',
+      region: '东北·辽宁',
+      color: '#1976d2',
+      baseRev: 23,
+      baseSalary: 14,
+      riskLabel: '点子王蓄力',
+      tags: ['50%灵感/50%扣钱', '可约谈稳赚'],
+      desc: '蓄力条满 100% 时有 50% 概率爆出 +1 神秘灵感，50% 概率灵机一动返工亏损 -$130；快满时点【📢 约谈开喷】可稳拿奖金并清零。'
+    },
+    guangdong: {
+      code: 'HR-002',
+      name: '广东务实派',
+      region: '华南·广东',
+      color: '#00897b',
+      baseRev: 24,
+      baseSalary: 15,
+      riskLabel: '下班倒计时',
+      tags: ['稳健现金流', '到点自动进休息室'],
+      desc: '高效务实但绝不无效加班：蓄力条满 100% 时会自动收拾背包溜进【员工休息室】待命（不扣钱不掉秩序，需手动再派上岗）。'
+    },
+    jiangsu: {
+      code: 'HR-003',
+      name: '江苏：牢不可破的联盟',
+      region: '华东·江苏',
+      color: '#5e35b1',
+      baseRev: 24,
+      baseSalary: 17,
+      riskLabel: '散装分裂槽',
+      tags: ['满条一分为二', '相邻内战狂掉秩序'],
+      desc: '蓄力满 100% 若有空工位，会分裂为【苏南】与【苏北】（同薪同产、不再分裂）；若两人工位紧挨会持续暴跌秩序！无空位分裂则红温扣秩序。'
+    },
+    henan: {
+      code: 'HR-004',
+      name: '河南老乡',
+      region: '华中·河南',
+      color: '#6d4c41',
+      baseRev: 19,
+      baseSalary: 13,
+      riskLabel: '厚积薄发槽',
+      tags: ['减缓邻座蓄力', '满条发大红包并离职'],
+      desc: '在岗时可减缓左右相邻工位蓄力条增长速度；自己蓄满 100% 会一次性结算丰厚实干奖金 +$280 并光荣离职腾出工位（别喷他）。'
+    },
+    jiangxi: {
+      code: 'HR-005',
+      name: '江西硬核老表',
+      region: '华东·江西',
+      color: '#e53935',
+      baseRev: 21,
+      baseSalary: 14,
+      riskLabel: '辣度上头值',
+      tags: ['条越高营收越猛', '满条辣停左右邻座'],
+      desc: '蓄力条越高实时创收倍率越高（最高 +65% 营收）；但一旦蓄满 100% 会辣到喷火抢键盘，吓停左右邻座 4 秒。'
+    },
+    sichuan: {
+      code: 'HR-006',
+      name: '四川松弛派',
+      region: '西南·四川',
+      color: '#43a047',
+      baseRev: 12,
+      baseSalary: 12,
+      riskLabel: '耍起摆烂槽',
+      tags: ['在岗持续回秩序', '满条耍起收益归$0'],
+      desc: '单兵保本不赚钱，但只要在岗就能持续恢复全办公室秩序并缓慢产灵感；蓄满 100% 会进入全自动耍起摆烂（6 秒内自身收益归 $0）。'
+    },
+    hebei: {
+      code: 'HR-007',
+      name: '河北燕赵硬汉',
+      region: '华北·河北',
+      color: '#546e7a',
+      baseRev: 21,
+      baseSalary: 14,
+      riskLabel: '扛雷承压槽',
+      tags: ['吸走邻座蓄力条', '满条环保限产扣费'],
+      desc: '主动把左右相邻同事的蓄力压力吸到自己身上充当防波堤；自己蓄满 100% 会触发环保限产整改，扣除 -$140。'
+    },
+    beijing: {
+      code: 'HR-008',
+      name: '北京大院资源咖',
+      region: '华北·北京',
+      color: '#c62828',
+      baseRev: 18,
+      baseSalary: 21,
+      riskLabel: '向上管理视察槽',
+      tags: ['全员营收+12%', '满条全员暂停创收4秒'],
+      desc: '自带资源人脉光环，使全公司其他在岗员工营收 +12%；但蓄满 100% 会触发领导视察，导致全公司所有员工暂停创收 4 秒！'
+    },
+    zhejiang: {
+      code: 'HR-009',
+      name: '浙江电商带货王',
+      region: '华东·浙江',
+      color: '#ef6c00',
+      baseRev: 25,
+      baseSalary: 19,
+      riskLabel: '直播上链接倒计时',
+      tags: ['自动耗1💡赚+$230', '无灵感则亏投流费'],
+      desc: '蓄满 100% 时自动消耗 1 点神秘灵感带货变现 +$230；若当时没有灵感点，则自费买流量反亏 -$80。'
+    },
+    hunan: {
+      code: 'HR-010',
+      name: '湖南广电策划官',
+      region: '华中·湖南',
+      color: '#ad1457',
+      baseRev: 22,
+      baseSalary: 16,
+      riskLabel: '热搜爆梗热度',
+      tags: ['满条+1💡并免费刷新池'],
+      desc: '蓄满 100% 时必定引爆全网热搜整活，直接白嫖 +1 点神秘灵感并免费刷新猎头简历池（小幅消耗 6% 秩序）。'
+    }
+  };
+
+  /* ==========================================================================
+     2. 7 关试玩版季度考核梯度配置（目前试玩版开放至 Q7）
+     ========================================================================== */
+  const LEVEL_CONFIGS = [
+    { level: 1, title: 'Q1 试点启动', maxSlots: 2, duration: 60, profitTarget: 1050, newUnlock: null, pool: ['liaoning', 'guangdong'] },
+    { level: 2, title: 'Q2 中原托底', maxSlots: 3, duration: 65, profitTarget: 1750, newUnlock: 'henan', pool: ['liaoning', 'guangdong', 'henan'] },
+    { level: 3, title: 'Q3 散装联盟', maxSlots: 3, duration: 70, profitTarget: 2550, newUnlock: 'jiangsu', pool: ['liaoning', 'guangdong', 'henan', 'jiangsu'] },
+    { level: 4, title: 'Q4 赣饭辣度', maxSlots: 3, duration: 70, profitTarget: 3400, newUnlock: 'jiangxi', pool: ['liaoning', 'guangdong', 'henan', 'jiangsu', 'jiangxi'] },
+    { level: 5, title: 'Q5 巴适稳压', maxSlots: 4, duration: 75, profitTarget: 4400, newUnlock: 'sichuan', pool: ['liaoning', 'guangdong', 'henan', 'jiangsu', 'jiangxi', 'sichuan'] },
+    { level: 6, title: 'Q6 燕赵防线', maxSlots: 4, duration: 75, profitTarget: 5500, newUnlock: 'hebei', pool: ['liaoning', 'guangdong', 'henan', 'jiangsu', 'jiangxi', 'sichuan', 'hebei'] },
+    { level: 7, title: 'Q7 大院光环（试玩终审）', maxSlots: 5, duration: 85, profitTarget: 6800, newUnlock: 'beijing', pool: ['liaoning', 'guangdong', 'henan', 'jiangsu', 'jiangxi', 'sichuan', 'hebei', 'beijing'] }
+  ];
+
+  const REGION_BUBBLES = {
+    liaoning: { normal: ['整点新活儿！', '这流程我改改？', '哎妈呀太顺了'], highPay: ['咱俩配合嘎嘎香！', '这单稳稳拿下！'] },
+    guangdong: { normal: ['搞钱最实际', '讲多无谓做野先', '到点准时收工'], highPay: ['这条线好靓仔！', '饮茶先啦稳赚！'] },
+    jiangsu: { normal: ['GDP谁怕谁啊', '苏南苏北一家亲？', '散装才是战斗力'], highPay: ['长三角起飞！', '这波配合无敌！'] },
+    henan: { normal: ['中！交给我吧', '琐事我都兜着', '踏实干活不喊累'], highPay: ['咱俩搭档真得劲！', '稳稳当当创收！'] },
+    jiangxi: { normal: ['这点辣算啥！', '键盘敲冒烟了', '越亢奋越能打'], highPay: ['赣饭魂燃烧！', '效率直接拉满！'] },
+    sichuan: { normal: ['莫慌，巴适得很', '喝口盖碗茶先', '安逸~慢慢来'], highPay: ['摆龙门阵出灵感！', '舒服得板！'] },
+    hebei: { normal: ['压力我来扛！', '兄弟们放心冲', '稳守京畿防线'], highPay: ['铜墙铁壁协同！', '一点压力没有！'] },
+    beijing: { normal: ['这局我攒好了', '资源都给你们铺路', '大气！安排！'], highPay: ['全盘资源打通！', '格局直接打开！'] },
+    zhejiang: { normal: ['321上链接！', '灵感变现冲冲冲', '流量就是现金流'], highPay: ['爆单啦爆单啦！', '供应链闭环起飞！'] },
+    hunan: { normal: ['热搜词条想好了', '这梗绝对爆火！', '策划灵感源源不断'], highPay: ['全网刷屏爆款！', '湘江文创无敌！'] }
+  };
+
+  /* ==========================================================================
+     3. 核心游戏状态与初始化逻辑
+     ========================================================================== */
+  let lastTimestamp = 0;
+
+  const gameState = {
+    level: 1,
+    levelCfg: LEVEL_CONFIGS[0],
+    maxSlots: 2,
+    slots: [],
+    bench: [],
+    market: [],
+    activeSynergies: [],
+    profit: 340,
+    profitTarget: 850,
+    stability: 85,
+    timeLeft: 60,
+    ideaPoints: 1,
+    paused: true,
+    roundStarted: false,
+    ended: false,
+    globalFreezeTimer: 0,
+    lastRevRate: 0,
+    lastSalRate: 0,
+    lastNetProfitRate: 0,
+    uidCounter: 1,
+    departureBannerTimer: null,
+    tutorialPhase: null // 'intro' | 'hire_ln' | 'start_round' | 'wait_ln_full' | 'shop_intro' | 'hire_gd' | 'dossier_intro' | 'done'
+  };
+
+  function showDepartureNotice(empName, reasonText) {
+    const banner = document.getElementById('departure-banner');
+    const txt = document.getElementById('departure-banner-text');
+    if (!banner || !txt) return;
+    txt.textContent = `📢 人事离职通告：【${empName}】已离职 —— ${reasonText}`;
+    banner.style.display = 'flex';
+    if (gameState.departureBannerTimer) clearTimeout(gameState.departureBannerTimer);
+    gameState.departureBannerTimer = setTimeout(() => {
+      banner.style.display = 'none';
+    }, 6500);
+  }
+
+  function createEmployeeInstance(typeKey, customName = null, customCode = null, splitGroup = null) {
+    const base = ARCHETYPES[typeKey];
+    const uid = gameState.uidCounter++;
+    const emp = {
+      uid,
+      type: typeKey,
+      code: customCode || `${base.code}-${String(uid).padStart(2, '0')}`,
+      name: customName || base.name,
+      region: base.region,
+      color: base.color,
+      baseRev: base.baseRev,
+      baseSalary: base.baseSalary,
+      riskLabel: base.riskLabel,
+      tags: [...base.tags],
+      desc: base.desc,
+      ideaCharge: 0,
+      slackTimer: 0,
+      isClone: Boolean(splitGroup),
+      splitRole: null, // 'sunan' | 'subei'
+      splitGroup: splitGroup,
+      hasSplit: false,
+      stats: {
+        workSec: 0,
+        earned: 0,
+        scoldCount: 0,
+        synergyNames: new Set(),
+        events: []
+      }
+    };
+    return emp;
+  }
+
+  function populateLevelSelector() {
+    const sel = document.getElementById('level-select');
+    const badge = document.getElementById('stage-badge');
+    if (badge) {
+      badge.textContent = `STAGE ${gameState.level}/${LEVEL_CONFIGS.length} · Q${gameState.level}`;
+    }
+    if (!sel) return;
+    sel.innerHTML = LEVEL_CONFIGS.map(cfg =>
+      `<option value="${cfg.level}" ${cfg.level === gameState.level ? 'selected' : ''}>${cfg.title} (${cfg.maxSlots}工位)</option>`
+    ).join('');
+  }
+
+  function initGameState(levelNum = 1, keepRoster = false) {
+    const cfg = LEVEL_CONFIGS.find(c => c.level === levelNum) || LEVEL_CONFIGS[0];
+    const oldRoster = keepRoster
+      ? [...gameState.slots.filter(Boolean), ...gameState.bench]
+      : [];
+
+    gameState.level = cfg.level;
+    gameState.levelCfg = cfg;
+    gameState.maxSlots = cfg.maxSlots;
+    gameState.timeLeft = cfg.duration;
+    gameState.profitTarget = cfg.profitTarget;
+    gameState.paused = true;
+    gameState.roundStarted = false;
+    gameState.ended = false;
+    gameState.globalFreezeTimer = 0;
+    gameState.activeSynergies = [];
+    gameState.tutorialPhase = null;
+
+    if (!keepRoster) {
+      gameState.profit = 290;
+      gameState.stability = 85;
+      gameState.ideaPoints = 1;
+      gameState.slots = new Array(cfg.maxSlots).fill(null);
+      gameState.bench = [];
+    } else {
+      gameState.profit += 80;
+      gameState.stability = Math.min(100, Math.max(60, gameState.stability + 10));
+      gameState.slots = new Array(cfg.maxSlots).fill(null);
+      gameState.bench = [];
+      oldRoster.forEach((emp, idx) => {
+        emp.slackTimer = 0;
+        if (idx < cfg.maxSlots) {
+          gameState.slots[idx] = emp;
+        } else {
+          gameState.bench.push(emp);
+        }
+      });
+    }
+
+    populateLevelSelector();
+    refreshMarket(false);
+
+    // 第1关确保简历池前两位固定为辽宁老铁和广东务实派，方便教学引导
+    if (cfg.level === 1 && !keepRoster) {
+      gameState.market = [
+        { type: 'liaoning', signBonus: 75 },
+        { type: 'guangdong', signBonus: 80 }
+      ];
+    }
+
+    document.getElementById('hud-stage-desc').textContent = '战前编队阶段：请先调整座位并点击【▶ 开始本轮运营】';
+    document.getElementById('taskbar-stage-info').textContent =
+      `当前关卡: ${cfg.title} (目标 $${cfg.profitTarget.toLocaleString()}) · 战前编队中`;
+
+    syncStartPauseButton();
+    evaluateSynergies(false);
+    renderSlots();
+    renderBench();
+    renderMarket();
+    updateHUD();
+  }
+
+  function resetGame(levelNum = 1, keepRoster = false) {
+    clearTutorialHighlights();
+    document.getElementById('uuz-guide-box').style.display = 'none';
+    document.getElementById('end-modal').style.display = 'none';
+    document.getElementById('briefing-modal').style.display = 'none';
+    document.getElementById('idea-shop-modal').style.display = 'none';
+    document.getElementById('dossier-modal').style.display = 'none';
+
+    initGameState(levelNum, keepRoster);
+
+    const logBox = document.getElementById('terminal-log');
+    if (logBox) logBox.innerHTML = '';
+    addLog(`🖥️ 已载入阶段【${gameState.levelCfg.title}】，当前处于战前编队暂停状态。`, 'normal');
+
+    if (levelNum === 1 && !keepRoster) {
+      startUuzTutorial(true);
+    } else if (gameState.levelCfg.newUnlock) {
+      showNewEmployeeBriefing(gameState.levelCfg.newUnlock);
+    }
+  }
+
+  function jumpToLevel(lvl) {
+    resetGame(lvl, false);
+  }
+
+  function syncStartPauseButton() {
+    const btn = document.getElementById('btn-start-pause');
+    if (!btn) return;
+    if (!gameState.roundStarted) {
+      btn.textContent = '▶ 开始本轮运营';
+      btn.className = 'win-btn win-btn-start';
+    } else if (gameState.paused) {
+      btn.textContent = '▶ 继续运营';
+      btn.className = 'win-btn win-btn-start';
+    } else {
+      btn.textContent = '⏸ 暂停终端';
+      btn.className = 'win-btn';
+    }
+  }
+
+  /* ==========================================================================
+     4. UUZ 渐进式实战互动新手指引系统
+     ========================================================================== */
+  const UUZ_TUTORIAL_CONFIG = {
+    intro: {
+      stepNum: 1,
+      total: 8,
+      targetId: 'hud-panel',
+      pauseGame: true,
+      canNext: true,
+      nextLabel: '下一步 ▶',
+      title: '1/8 · ……初次见面，我是秘书 UUZ。',
+      text: '……你好，主管。我是你的专属秘书 UUZ。先快速熟悉一下界面吧：最上方是盈利、秩序、倒计时和灵感储备；左边是工位编制；中间是实时监控、休息室和终端日志；右边是猎头简历池。'
+    },
+    hire_ln: {
+      stepNum: 2,
+      total: 8,
+      targetId: 'market-panel',
+      pauseGame: true,
+      canNext: false,
+      nextLabel: '请先签约辽宁上岗…',
+      title: '2/8 · 第一步：招募【辽宁老铁】入驻工位。',
+      text: '……每轮开始前时间默认是静止的。请看右边高亮的【猎头简历池】，点击【辽宁老铁】下方的【✍️ 签约入职】，把他放进 01 号工位吧。'
+    },
+    start_round: {
+      stepNum: 3,
+      total: 8,
+      targetId: 'btn-start-pause',
+      pauseGame: true,
+      canNext: false,
+      nextLabel: '请点击【▶ 开始本轮运营】',
+      title: '3/8 · 第二步：启动本轮运营，观察他的蓄力条。',
+      text: '……辽宁老铁已经坐进工位了。现在请点击右上角高亮的【▶ 开始本轮运营】，让办公室正式运转起来，看看他的【点子王蓄力条】涨满 100% 会发生什么……'
+    },
+    wait_ln_full: {
+      stepNum: 4,
+      total: 8,
+      targetId: 'left-slots-panel',
+      pauseGame: false,
+      canNext: false,
+      nextLabel: '观察蓄力条涨至 100%…',
+      title: '4/8 · 观察中：点子王蓄力即将满格……',
+      text: '……看左边工位卡片，辽宁的蓄力条正在往 100% 推进。等它攒满的一瞬间，就会触发他的核心技能……'
+    },
+    shop_intro: {
+      stepNum: 5,
+      total: 8,
+      targetId: 'btn-idea-shop',
+      pauseGame: true,
+      canNext: true,
+      nextLabel: '明白了，下一步 ▶',
+      title: '5/8 · 爆出 +1💡 灵感了！来看看【灵感商店】吧。',
+      text: '……运气不错，刚才触发了 50% 概率的灵光乍现 +1💡。攒到的灵感可以点开高亮的【🛒 灵感商店】——花 1💡 抽随机事件清空特定地区蓄力条，或花 2💡 定向挖角指定省份。不过要小心，辽宁满条也有 50% 概率整大活扣钱……'
+    },
+    scold_intro: {
+      stepNum: 6,
+      total: 8,
+      targetId: 'left-slots-panel',
+      pauseGame: true,
+      canNext: true,
+      nextLabel: '记住了，下一步 ▶',
+      title: '6/8 · 应急手段：卡片下方的【📢 约谈开喷】。',
+      text: '……如果某个员工的蓄力条快满了、又不想让他满条炸局，主管可以点击工位卡片下方的【📢 约谈开喷】强行削减一部分蓄力进度（喷辽宁甚至还能顺便逼他把方案落地赚一笔）。不过要小心——开喷也有一定概率直接把员工刺激到当场离职，而且对个别老实员工会适得其反哦。'
+    },
+    hire_gd: {
+      stepNum: 7,
+      total: 8,
+      targetId: 'market-panel',
+      pauseGame: true,
+      canNext: false,
+      nextLabel: '请签约广东入驻邻座…',
+      title: '7/8 · 治本之策：招募【广东务实派】坐到他旁边。',
+      text: '……与其冒着把人喷离职的风险应急，不如从源头上化解！请在右侧签约【广东务实派】入驻紧挨着的 02 号工位。广东务实派坐到邻座后，会直接压制辽宁点子条的增长速度，还能激活超强邻座组合反应！'
+    },
+    dossier_intro: {
+      stepNum: 8,
+      total: 8,
+      targetId: 'left-slots-panel',
+      pauseGame: true,
+      canNext: true,
+      nextLabel: '✔ 全部明白，开始运营！',
+      title: '8/8 · 最后一步：善用【📋 员工档案】摸索组合。',
+      text: '……看，【南北双煞】组合已激活，辽宁的条几乎不涨了！最后提醒主管：点击顶部或卡片右上角的【📋 员工档案】可以随时查看每个人的核心技能与详细生平——但具体的邻座连携配方档案里不会剧透，需要主管自己去排班发掘哦。'
+    },
+    level2_slots: {
+      stepNum: 1,
+      total: 1,
+      targetId: 'left-slots-panel',
+      pauseGame: true,
+      canNext: true,
+      nextLabel: '明白，开始编队！',
+      title: 'Q2 扩编提示 · 三个工位与邻座连携站位。',
+      text: '……主管，第二关已扩编至【三个工位】，并解锁了【河南老乡】。提醒一下：除了特殊员工自带的全局或特殊机制外，只有紧挨在相邻工位上的员工才会触发双人连携技——比如把河南排在中间 02 号位，就能同时延缓左右两边同事的蓄力条哦。工位顺序随时可以通过左边卡片右上角的 ◀ / ▶ 箭头自由调整。'
+    }
+  };
+
+  function clearTutorialHighlights() {
+    document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
+  }
+
+  function setTutorialPhase(phaseKey) {
+    gameState.tutorialPhase = phaseKey;
+    const cfg = UUZ_TUTORIAL_CONFIG[phaseKey];
+    if (!cfg) {
+      endUuzTutorial();
+      return;
+    }
+
+    if (cfg.pauseGame) {
+      gameState.paused = true;
+    } else {
+      gameState.paused = false;
+    }
+    syncStartPauseButton();
+
+    const box = document.getElementById('uuz-guide-box');
+    if (box) box.style.display = 'block';
+    renderUuzStep();
+  }
+
+  function startUuzTutorial(resetStep = true) {
+    if (resetStep) {
+      setTutorialPhase('intro');
+    } else if (gameState.tutorialPhase && gameState.tutorialPhase !== 'done') {
+      setTutorialPhase(gameState.tutorialPhase);
+    } else {
+      setTutorialPhase('intro');
+    }
+  }
+
+  function renderUuzStep() {
+    clearTutorialHighlights();
+    const cfg = UUZ_TUTORIAL_CONFIG[gameState.tutorialPhase];
+    if (!cfg) return;
+
+    if (cfg.targetId && cfg.targetId !== 'uuz-guide-box') {
+      const targetEl = document.getElementById(cfg.targetId);
+      if (targetEl) {
+        targetEl.classList.add('tutorial-highlight');
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    document.getElementById('uuz-step-badge').textContent = `阶段 ${cfg.stepNum} / ${cfg.total}`;
+    document.getElementById('uuz-guide-title').textContent = cfg.title;
+    document.getElementById('uuz-guide-text').textContent = cfg.text;
+
+    const prevBtn = document.getElementById('uuz-prev-btn');
+    if (prevBtn) prevBtn.style.display = 'none';
+
+    const nextBtn = document.getElementById('uuz-next-btn');
+    if (nextBtn) {
+      nextBtn.disabled = !cfg.canNext;
+      nextBtn.textContent = cfg.nextLabel;
+    }
+  }
+
+  function advanceTutorialOnAction(eventType, payload = null) {
+    const phase = gameState.tutorialPhase;
+    if (!phase || phase === 'done') return;
+
+    if (phase === 'hire_ln' && eventType === 'slot_occupied' && payload === 'liaoning') {
+      const ln = gameState.slots.find(e => e && e.type === 'liaoning');
+      if (ln) ln.ideaCharge = 68; // 预热进度条，启动后几秒内即可亲眼见证满条爆灵感
+      setTutorialPhase('start_round');
+    } else if (phase === 'start_round' && eventType === 'round_started') {
+      setTutorialPhase('wait_ln_full');
+    } else if (phase === 'wait_ln_full' && eventType === 'liaoning_triggered') {
+      setTutorialPhase('shop_intro');
+    } else if (phase === 'hire_gd' && eventType === 'slot_occupied' && payload === 'guangdong') {
+      setTutorialPhase('dossier_intro');
+    }
+  }
+
+  function stepUuzTutorial(delta) {
+    if (delta <= 0) return;
+    const phase = gameState.tutorialPhase;
+    if (phase === 'intro') {
+      const hasLnOnSlot = gameState.slots.some(e => e && e.type === 'liaoning');
+      if (hasLnOnSlot) {
+        setTutorialPhase(gameState.roundStarted ? 'wait_ln_full' : 'start_round');
+      } else {
+        setTutorialPhase('hire_ln');
+      }
+    } else if (phase === 'shop_intro') {
+      setTutorialPhase('scold_intro');
+    } else if (phase === 'scold_intro') {
+      const hasGdOnSlot = gameState.slots.some(e => e && e.type === 'guangdong');
+      if (hasGdOnSlot) {
+        setTutorialPhase('dossier_intro');
+      } else {
+        setTutorialPhase('hire_gd');
+      }
+    } else if (phase === 'dossier_intro' || phase === 'level2_slots') {
+      endUuzTutorial();
+    }
+  }
+
+  function endUuzTutorial() {
+    clearTutorialHighlights();
+    gameState.tutorialPhase = 'done';
+    document.getElementById('uuz-guide-box').style.display = 'none';
+    const briefingOpen = document.getElementById('briefing-modal') &&
+      document.getElementById('briefing-modal').style.display === 'flex';
+    const shopOpen = document.getElementById('idea-shop-modal') &&
+      document.getElementById('idea-shop-modal').style.display === 'flex';
+    const dossierOpen = document.getElementById('dossier-modal') &&
+      document.getElementById('dossier-modal').style.display === 'flex';
+    if (!gameState.ended && !briefingOpen && !shopOpen && !dossierOpen && gameState.roundStarted) {
+      gameState.paused = false;
+    }
+    syncStartPauseButton();
+    addLog('🎀 [秘书 UUZ] ……引导全部完成。接下来就交给主管自由发挥了，加油。', 'syn');
+  }
+
+  /* ==========================================================================
+     5. 每关新增员工开场简报系统
+     ========================================================================== */
+  function showNewEmployeeBriefing(typeKey) {
+    const info = ARCHETYPES[typeKey];
+    if (!info) return;
+    gameState.paused = true;
+    syncStartPauseButton();
+
+    document.getElementById('briefing-title').textContent = `🆕 ${gameState.levelCfg.title} · 新解锁人才档案`;
+    document.getElementById('briefing-content').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:14px; color:#000080;">${info.name}（${info.region}）</strong>
+        <span class="tag-badge">${info.code}</span>
+      </div>
+      <div style="margin-bottom:6px; font-size:12px;">
+        基础创收：<strong>+$${info.baseRev}/s</strong> ｜ 基础工资：<strong>-$${info.baseSalary}/s</strong> ｜ 蓄力机制：<strong>${info.riskLabel}</strong>
+      </div>
+      <div style="background:#f5f5f5; border:1px solid #ccc; padding:6px; font-size:12px; line-height:1.5; margin-bottom:6px;">
+        <strong>⚙️ 核心技能说明：</strong>${info.desc}
+      </div>
+      <div style="font-size:11.5px; color:#6a1b9a;">
+        🎀 <strong>秘书 UUZ 备忘：</strong>……新人才已经加入猎头简历池了。目前处于战前编队暂停状态，主管可以把他招进来试试与其他同事相邻站位哦。
+      </div>
+    `;
+    document.getElementById('briefing-modal').style.display = 'flex';
+  }
+
+  function closeNewEmployeeBriefing() {
+    document.getElementById('briefing-modal').style.display = 'none';
+    if (gameState.level === 2 && !gameState.roundStarted) {
+      setTutorialPhase('level2_slots');
+    }
+  }
+
+  /* ==========================================================================
+     6. 邻座双人连携组合技系统（仅工位紧挨时生效 · 丰富多地域化学反应）
+     ========================================================================== */
+  function getPairSynergy(empA, empB, idxA, idxB) {
+    if (!empA || !empB) return null;
+
+    // 负面组合：苏南分身 + 苏北分身紧挨在一起触发散装内战
+    if (
+      empA.type === 'jiangsu' && empB.type === 'jiangsu' &&
+      empA.isClone && empB.isClone &&
+      empA.splitGroup && empA.splitGroup === empB.splitGroup &&
+      empA.uid !== empB.uid
+    ) {
+      return {
+        name: '散装内战·互比GDP',
+        idxA, idxB,
+        isNegative: true,
+        revBonus: -6,
+        stabMod: -2.4,
+        ideaPtBonus: 0,
+        ideaRateMod: 0,
+        effectDesc: '苏南与苏北紧挨着互呛 GDP！持续暴跌办公室秩序 (-2.4%/s)，请调座隔开！'
+      };
+    }
+
+    const types = [empA.type, empB.type].sort().join('+');
+    const matrix = {
+      'guangdong+liaoning': {
+        name: '南北双煞·务实落地',
+        revBonus: 14,
+        stabMod: 0.35,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.78,
+        effectDesc: '广东砍掉辽宁点子里的废话，净营收 +$14/s，且大幅抑制辽宁点子条暴走！'
+      },
+      'henan+liaoning': {
+        name: '老铁配老乡·扎实整活',
+        revBonus: 13,
+        stabMod: 0.4,
+        ideaPtBonus: 0.03,
+        ideaRateMod: -0.25,
+        effectDesc: '河南稳稳兜底辽宁的脑洞，净营收 +$13/s，秩序 +0.4%/s。'
+      },
+      'hebei+liaoning': {
+        name: '山海关内外·硬核老哥',
+        revBonus: 13,
+        stabMod: 0.3,
+        ideaPtBonus: 0.02,
+        ideaRateMod: -0.2,
+        effectDesc: '豪爽直率一拍即合，净营收 +$13/s，秩序 +0.3%/s。'
+      },
+      'beijing+liaoning': {
+        name: '京沈快线·曲艺与格局',
+        revBonus: 16,
+        stabMod: 0.25,
+        ideaPtBonus: 0.04,
+        ideaRateMod: 0,
+        effectDesc: '嘴皮子利索资源打通，净营收 +$16/s，灵感产出加快！'
+      },
+      'liaoning+sichuan': {
+        name: '东北话遇上川普·欢乐喜剧局',
+        revBonus: 11,
+        stabMod: 0.75,
+        ideaPtBonus: 0.05,
+        ideaRateMod: -0.15,
+        effectDesc: '全办公室笑声不断，秩序大幅回升 (+0.75%/s) 且灵感持续涌现！'
+      },
+      'hunan+liaoning': {
+        name: '东三省×芒果台·爆梗永动机',
+        revBonus: 15,
+        stabMod: -0.1,
+        ideaPtBonus: 0.07,
+        ideaRateMod: 0.1,
+        effectDesc: '天生综艺感拉满，净营收 +$15/s 且灵感点高速产出！'
+      },
+      'guangdong+henan': {
+        name: '南下打拼·务实双擎',
+        revBonus: 15,
+        stabMod: 0.45,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.25,
+        effectDesc: '少说多干效率极高，净营收 +$15/s，秩序稳步提升 (+0.45%/s)。'
+      },
+      'guangdong+jiangxi': {
+        name: '赣粤毗邻·老表出海线',
+        revBonus: 16,
+        stabMod: 0.15,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.15,
+        effectDesc: '珠三角订单配江西硬核产能，净营收 +$16/s！'
+      },
+      'guangdong+sichuan': {
+        name: '早茶配盖碗茶·神仙养生局',
+        revBonus: 12,
+        stabMod: 0.85,
+        ideaPtBonus: 0.04,
+        ideaRateMod: -0.3,
+        effectDesc: '全员心态平和不内耗，办公室秩序狂涨 (+0.85%/s) 且蓄力条更平稳！'
+      },
+      'guangdong+zhejiang': {
+        name: '珠三角×长三角超级供应链',
+        revBonus: 22,
+        stabMod: 0.2,
+        ideaPtBonus: 0.02,
+        ideaRateMod: 0,
+        effectDesc: '顶配商业闭环，净营收狂飙 +$22/s！'
+      },
+      'guangdong+hunan': {
+        name: '广深搞钱×长沙文创',
+        revBonus: 17,
+        stabMod: 0.2,
+        ideaPtBonus: 0.04,
+        ideaRateMod: 0,
+        effectDesc: '流量变现双管齐下，净营收 +$17/s！'
+      },
+      'beijing+guangdong': {
+        name: '京广动脉·政商双通',
+        revBonus: 20,
+        stabMod: 0.35,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.15,
+        effectDesc: '大局资源对接一线市场，净营收 +$20/s！'
+      },
+      'henan+jiangsu': {
+        name: '淮海经济圈·协同共建',
+        revBonus: 15,
+        stabMod: 0.4,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.35,
+        effectDesc: '中原厚重稳住散装内耗，净营收 +$15/s 且延缓江苏分裂！'
+      },
+      'jiangsu+jiangxi': {
+        name: '华东工业走廊·硬核配套',
+        revBonus: 16,
+        stabMod: 0.1,
+        ideaPtBonus: 0,
+        ideaRateMod: 0,
+        effectDesc: '精密制造配高强度执行，净营收 +$16/s！'
+      },
+      'jiangsu+zhejiang': {
+        name: '包邮区黄金搭档',
+        revBonus: 18,
+        stabMod: 0.3,
+        ideaPtBonus: 0.03,
+        ideaRateMod: -0.15,
+        effectDesc: '苏浙联动效率拉满，净营收 +$18/s！'
+      },
+      'beijing+jiangsu': {
+        name: '京沪高铁黄金线',
+        revBonus: 19,
+        stabMod: 0.25,
+        ideaPtBonus: 0.02,
+        ideaRateMod: -0.1,
+        effectDesc: '总部资源直通长三角腹地，净营收 +$19/s！'
+      },
+      'henan+hebei': {
+        name: '燕赵中原铁三角基石',
+        revBonus: 15,
+        stabMod: 0.65,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.3,
+        effectDesc: '厚重实干组合，净营收 +$15/s，全办公室秩序稳如泰山 (+0.65%/s)！'
+      },
+      'henan+sichuan': {
+        name: '巴蜀中原·烟火人间',
+        revBonus: 12,
+        stabMod: 0.7,
+        ideaPtBonus: 0.03,
+        ideaRateMod: -0.25,
+        effectDesc: '踏实肯干配从容不迫，秩序恢复 +0.7%/s！'
+      },
+      'henan+hunan': {
+        name: '京广腹地·实干与策划',
+        revBonus: 15,
+        stabMod: 0.35,
+        ideaPtBonus: 0.03,
+        ideaRateMod: -0.2,
+        effectDesc: '策划点子落地有声，净营收 +$15/s！'
+      },
+      'jiangxi+hunan': {
+        name: '湘赣辣王争霸',
+        revBonus: 18,
+        stabMod: -0.15,
+        ideaPtBonus: 0.05,
+        ideaRateMod: 0.15,
+        effectDesc: '无辣不欢手速翻倍，净营收 +$18/s 且灵感产出加速！'
+      },
+      'jiangxi+zhejiang': {
+        name: '浙赣电商物流专线',
+        revBonus: 19,
+        stabMod: 0.15,
+        ideaPtBonus: 0.02,
+        ideaRateMod: 0,
+        effectDesc: '直播间爆单与高强仓配无缝衔接，净营收 +$19/s！'
+      },
+      'jiangxi+sichuan': {
+        name: '麻辣鲜香·双倍上头',
+        revBonus: 14,
+        stabMod: 0.35,
+        ideaPtBonus: 0.04,
+        ideaRateMod: 0,
+        effectDesc: '川辣遇上赣辣，灵感与创收齐飞，净营收 +$14/s！'
+      },
+      'sichuan+hunan': {
+        name: '川湘麻辣文创局',
+        revBonus: 14,
+        stabMod: 0.45,
+        ideaPtBonus: 0.06,
+        ideaRateMod: 0,
+        effectDesc: '安逸茶馆遇上金牌策划，净营收 +$14/s，灵感点源源不断！'
+      },
+      'beijing+hebei': {
+        name: '京津冀协同防线',
+        revBonus: 19,
+        stabMod: 0.5,
+        ideaPtBonus: 0,
+        ideaRateMod: -0.2,
+        effectDesc: '河北稳守京畿防线，北京资源全开，净营收 +$19/s，秩序 +0.5%/s！'
+      },
+      'beijing+zhejiang': {
+        name: '帝都资源×之江数字经济',
+        revBonus: 21,
+        stabMod: 0.25,
+        ideaPtBonus: 0.03,
+        ideaRateMod: 0,
+        effectDesc: '顶层资源加持新零售，净营收狂飙 +$21/s！'
+      },
+      'hunan+zhejiang': {
+        name: '综艺IP×直播带货变现',
+        revBonus: 20,
+        stabMod: 0.15,
+        ideaPtBonus: 0.05,
+        ideaRateMod: 0,
+        effectDesc: '热搜流量直接导流直播间，净营收 +$20/s 且高产灵感！'
+      }
+    };
+
+    const hit = matrix[types];
+    if (!hit) return null;
+    return {
+      ...hit,
+      idxA,
+      idxB,
+      isNegative: false
+    };
+  }
+
+  function evaluateSynergies(announceNew = false) {
+    const prevKeys = new Set(gameState.activeSynergies.map(s => `${s.name}:${s.idxA}-${s.idxB}`));
+    const list = [];
+
+    for (let i = 0; i < gameState.maxSlots - 1; i++) {
+      const empA = gameState.slots[i];
+      const empB = gameState.slots[i + 1];
+      const syn = getPairSynergy(empA, empB, i, i + 1);
+      if (syn) {
+        list.push(syn);
+        empA.stats.synergyNames.add(syn.name);
+        empB.stats.synergyNames.add(syn.name);
+
+        const key = `${syn.name}:${i}-${i + 1}`;
+        if (announceNew && !prevKeys.has(key)) {
+          RetroAudio.synergy();
+          addLog(
+            syn.isNegative
+              ? `⚠️ 警告！0${i + 1}与0${i + 2}号位触发负面反应【${syn.name}】：${syn.effectDesc}`
+              : `⚡ 激活邻座组合技【${syn.name}】（0${i + 1}↔0${i + 2}）：${syn.effectDesc}`,
+            syn.isNegative ? 'warn' : 'syn'
+          );
+        }
+      }
+    }
+
+    gameState.activeSynergies = list;
+    renderSynergies();
+  }
+
+  function renderSynergies() {
+    const countEl = document.getElementById('synergy-count');
+    const listEl = document.getElementById('synergy-list');
+    if (!countEl || !listEl) return;
+
+    countEl.textContent = `${gameState.activeSynergies.length} 项组合生效`;
+    if (gameState.activeSynergies.length === 0) {
+      listEl.innerHTML = `<div style="font-size:11px; color:#666; padding:2px 4px;">暂无激活组合（尝试将不同地区的同事排在相邻工位发掘化学反应）</div>`;
+      return;
+    }
+
+    listEl.innerHTML = gameState.activeSynergies.map(s => `
+      <div class="win-inset-gray" style="padding:3px 6px; font-size:11px; border-left:3px solid ${s.isNegative ? '#d32f2f' : '#00838f'};">
+        <strong style="color:${s.isNegative ? '#b71c1c' : '#004d40'};">[0${s.idxA + 1}↔0${s.idxB + 2}] ${s.name}：</strong>
+        <span>${s.effectDesc}</span>
+      </div>
+    `).join('');
+  }
+
+  /* ==========================================================================
+     7. 各省份满 100% 核心技能触发器
+     ========================================================================== */
+  function triggerFullChargeSkill(emp, slotIdx) {
+    emp.ideaCharge = 0;
+
+    if (emp.type === 'liaoning') {
+      // 新手教学阶段首次满条必爆 +1 灵感
+      const isSuccess = gameState.tutorialPhase === 'wait_ln_full' ? true : (Math.random() < 0.5);
+      if (isSuccess) {
+        gameState.ideaPoints += 1;
+        RetroAudio.idea();
+        emp.stats.events.push('点子王灵光乍现，白嫖 +1 点神秘灵感');
+        addLog(`💡 【${emp.name}】点子条蓄满，触发 50% 灵光乍现！获得 +1 点神秘灵感！`, 'syn');
+      } else {
+        const loss = 130;
+        gameState.profit -= loss;
+        gameState.stability = Math.max(0, gameState.stability - 6);
+        RetroAudio.warn();
+        emp.stats.events.push(`灵机一动擅自魔改流程，返工亏损 -$${loss}`);
+        addLog(`💥 【${emp.name}】灵机一动整了个大活！擅自魔改流程导致返工亏损 -$${loss}（秩序 -6%）！`, 'warn');
+      }
+      advanceTutorialOnAction('liaoning_triggered');
+    } else if (emp.type === 'guangdong') {
+      // 到点准时下班溜进休息室
+      gameState.slots[slotIdx] = null;
+      gameState.bench.push(emp);
+      RetroAudio.click();
+      emp.stats.events.push('下班倒计时结束，准点收拾背包溜进休息室');
+      addLog(`👜 【${emp.name}】下班倒计时满格：“到点饮茶先啦！”已自动溜进【待命员工休息室】！`, 'normal');
+      evaluateSynergies(true);
+      renderSlots();
+      renderBench();
+    } else if (emp.type === 'jiangsu') {
+      if (!emp.isClone && !emp.hasSplit) {
+        const emptyIdx = gameState.slots.findIndex(s => s === null);
+        if (emptyIdx !== -1) {
+          const groupId = `js_${emp.uid}_${Date.now()}`;
+          emp.name = '苏南：宇宙中心';
+          emp.isClone = true;
+          emp.splitRole = 'sunan';
+          emp.splitGroup = groupId;
+          emp.hasSplit = true;
+          emp.riskLabel = '内卷排他考核槽';
+          emp.desc = '独立后的苏南（不再分裂）：蓄满 100% 会嫌弃周边同事拖后腿，导致自身与左右邻座暂停创收 4 秒并扣除 10% 秩序；切勿与【苏北】紧挨着坐！';
+
+          const cloneEmp = createEmployeeInstance('jiangsu', '苏北：谁怕谁啊', `${emp.code}-B`, groupId);
+          cloneEmp.isClone = true;
+          cloneEmp.splitRole = 'subei';
+          cloneEmp.hasSplit = true;
+          cloneEmp.riskLabel = '不服就干拆台槽';
+          cloneEmp.desc = '独立后的苏北（不再分裂）：蓄满 100% 会强行另起炉灶重做流程，导致返工亏损 -$130 并扣除 10% 秩序；切勿与【苏南】紧挨着坐！';
+
+          gameState.slots[emptyIdx] = cloneEmp;
+          RetroAudio.warn();
+          emp.stats.events.push('散装大爆炸！分裂为【苏南：宇宙中心】与【苏北：谁怕谁啊】');
+          addLog(`⚡ 【江苏：牢不可破的联盟】蓄满分裂！化身为【苏南：宇宙中心】与【苏北：谁怕谁啊】（入驻 0${emptyIdx + 1} 号位）！`, 'warn');
+          evaluateSynergies(true);
+          renderSlots();
+        } else {
+          gameState.stability = Math.max(0, gameState.stability - 15);
+          RetroAudio.warn();
+          emp.stats.events.push('工位已满无法分裂，憋到红温暴跌 15% 秩序');
+          addLog(`🔥 【${emp.name}】想分裂却没有空工位！原地红温内耗，办公室秩序 -15%！`, 'warn');
+        }
+      } else if (emp.splitRole === 'sunan') {
+        emp.slackTimer = 4;
+        [slotIdx - 1, slotIdx + 1].forEach(nIdx => {
+          const neighbor = gameState.slots[nIdx];
+          if (neighbor) neighbor.slackTimer = 4;
+        });
+        gameState.stability = Math.max(0, gameState.stability - 10);
+        RetroAudio.warn();
+        emp.stats.events.push('内卷排他考核满格，强行拉着左右邻座一起停工重对齐 4 秒（秩序 -10%）');
+        addLog(`🏙️ 【苏南：宇宙中心】内卷排他槽满格！嫌弃周边进度太慢，导致自身与左右邻座暂停创收 4 秒（秩序 -10%）！`, 'warn');
+      } else if (emp.splitRole === 'subei') {
+        const loss = 130;
+        gameState.profit -= loss;
+        gameState.stability = Math.max(0, gameState.stability - 10);
+        RetroAudio.warn();
+        emp.stats.events.push(`不服就干另起炉灶，导致流程返工亏损 -$${loss}（秩序 -10%）`);
+        addLog(`🚜 【苏北：谁怕谁啊】不服就干槽满格！强行重做一套标准流程，返工亏损 -$${loss}（秩序 -10%）！`, 'warn');
+      }
+    } else if (emp.type === 'henan') {
+      const bonus = 280;
+      gameState.profit += bonus;
+      emp.stats.earned += bonus;
+      gameState.slots[slotIdx] = null;
+      RetroAudio.idea();
+      const reason = `厚积薄发蓄满 100%，结算实干奖金 +$${bonus} 后光荣离职`;
+      showDepartureNotice(emp.name, reason);
+      addLog(`🏆 【${emp.name}】${reason}，腾出 0${slotIdx + 1} 号工位！`, 'syn');
+      evaluateSynergies(true);
+      renderSlots();
+    } else if (emp.type === 'jiangxi') {
+      gameState.stability = Math.max(0, gameState.stability - 6);
+      [slotIdx - 1, slotIdx + 1].forEach(nIdx => {
+        const neighbor = gameState.slots[nIdx];
+        if (neighbor) neighbor.slackTimer = 4;
+      });
+      RetroAudio.warn();
+      emp.stats.events.push('辣度爆表抢键盘，吓停左右邻座 4 秒');
+      addLog(`🌶️ 【${emp.name}】辣度蓄满 100% 喷火抢键盘！吓停左右邻座 4 秒（秩序 -6%）！`, 'warn');
+    } else if (emp.type === 'sichuan') {
+      emp.slackTimer = 6;
+      RetroAudio.warn();
+      emp.stats.events.push('耍起蓄力满格，进入 6 秒全自动摆烂（收益归 $0）');
+      addLog(`🍵 【${emp.name}】耍起条蓄满 100%，进入【全自动巴适摆烂】6 秒（期间收益归 $0，工资照发）！`, 'warn');
+    } else if (emp.type === 'hebei') {
+      const fine = 140;
+      gameState.profit -= fine;
+      RetroAudio.warn();
+      emp.stats.events.push(`替邻座扛雷过载，触发环保限产整改 -$${fine}`);
+      addLog(`🛡️ 【${emp.name}】替邻座吸收太多压力触发环保限产整改，扣除 -$${fine}！`, 'warn');
+    } else if (emp.type === 'beijing') {
+      gameState.globalFreezeTimer = 4;
+      RetroAudio.warn();
+      emp.stats.events.push('发起领导视察对齐方向，全员暂停创收 4 秒');
+      addLog(`🏛️ 【${emp.name}】向上管理视察满格！全公司所有在岗员工暂停创收 4 秒！`, 'warn');
+    } else if (emp.type === 'zhejiang') {
+      if (gameState.ideaPoints >= 1) {
+        gameState.ideaPoints -= 1;
+        const cash = 230;
+        gameState.profit += cash;
+        emp.stats.earned += cash;
+        RetroAudio.idea();
+        emp.stats.events.push(`直播上链接消耗 1💡 变现 +$${cash}`);
+        addLog(`🛍️ 【${emp.name}】直播倒计时满格！自动消耗 1💡 带货爆单变现 +$${cash}！`, 'syn');
+      } else {
+        const adLoss = 80;
+        gameState.profit -= adLoss;
+        RetroAudio.warn();
+        emp.stats.events.push(`直播开播却无灵感可卖，亏掉投流费 -$${adLoss}`);
+        addLog(`💸 【${emp.name}】直播开播却没有灵感点可用，白白亏掉投流费 -$${adLoss}！`, 'warn');
+      }
+    } else if (emp.type === 'hunan') {
+      gameState.ideaPoints += 1;
+      gameState.stability = Math.max(0, gameState.stability - 6);
+      refreshMarket(false);
+      RetroAudio.idea();
+      emp.stats.events.push('引爆全网热搜整活，产出 +1💡 并免费刷新简历池');
+      addLog(`📺 【${emp.name}】引爆全网热搜榜首！白嫖 +1💡 神秘灵感并免费刷新猎头简历池（秩序 -6%）！`, 'syn');
+    }
+  }
+
+  function updateSimulation(dt) {
+    if (gameState.paused || gameState.ended) return;
+
+    gameState.timeLeft = Math.max(0, gameState.timeLeft - dt);
+    if (gameState.globalFreezeTimer > 0) {
+      gameState.globalFreezeTimer = Math.max(0, gameState.globalFreezeTimer - dt);
+    }
+
+    evaluateSynergies(false);
+
+    // 全局光环检测
+    const hasBeijing = gameState.slots.some(e => e && e.type === 'beijing');
+    let totalRevRate = 0;
+    let totalSalRate = 0;
+    let stabDeltaRate = -0.35; // 基础自然熵增
+    let ideaPtRate = 0;
+
+    // 组合技贡献
+    gameState.activeSynergies.forEach(s => {
+      totalRevRate += s.revBonus;
+      stabDeltaRate += s.stabMod;
+      ideaPtRate += s.ideaPtBonus;
+    });
+
+    // 河北虹吸邻座压力预处理（只要邻座有任意蓄力进度 > 2% 即稳定吸收转移至河北）
+    for (let i = 0; i < gameState.maxSlots; i++) {
+      const emp = gameState.slots[i];
+      if (!emp || emp.type !== 'hebei') continue;
+      [i - 1, i + 1].forEach(nIdx => {
+        const neighbor = gameState.slots[nIdx];
+        if (neighbor && neighbor.ideaCharge > 2 && !(neighbor.type === 'jiangsu' && neighbor.isClone)) {
+          const siphon = Math.min(neighbor.ideaCharge, 3.8 * dt);
+          neighbor.ideaCharge -= siphon;
+          emp.ideaCharge = Math.min(100, emp.ideaCharge + siphon * 0.85);
+        }
+      });
+    }
+
+    // 逐工位结算
+    for (let i = 0; i < gameState.maxSlots; i++) {
+      const emp = gameState.slots[i];
+      if (!emp) continue;
+
+      emp.stats.workSec += dt;
+      if (emp.slackTimer > 0) {
+        emp.slackTimer = Math.max(0, emp.slackTimer - dt);
+      }
+
+      // 工资照发
+      totalSalRate += emp.baseSalary;
+
+      // 计算单人实时营收
+      let empRev = emp.baseRev;
+      if (emp.type === 'jiangxi') {
+        empRev *= (1 + (emp.ideaCharge / 100) * 0.65);
+      }
+      if (hasBeijing && emp.type !== 'beijing') {
+        empRev *= 1.12;
+      }
+      if (emp.slackTimer > 0 || gameState.globalFreezeTimer > 0) {
+        empRev = 0;
+      }
+
+      totalRevRate += empRev;
+      emp.stats.earned += empRev * dt;
+
+      // 四川在岗被动回秩序与慢产灵感
+      if (emp.type === 'sichuan') {
+        stabDeltaRate += 0.95;
+        ideaPtRate += 0.035;
+      }
+
+      // 正向蓄力条增长速度
+      let chargeSpeed = 5.2;
+      if (emp.type === 'guangdong') chargeSpeed = 7.4; // 广东准点下班生物钟推进更快
+      if (emp.type === 'liaoning' && gameState.tutorialPhase === 'wait_ln_full') chargeSpeed = 11.5;
+      if (emp.type === 'hebei') chargeSpeed = 1.6;
+      if (emp.type === 'jiangsu' && emp.isClone) chargeSpeed = 6.2; // 分裂后的苏南与苏北各自拥有独立蓄力条且不再分裂
+
+      const leftEmp = i > 0 ? gameState.slots[i - 1] : null;
+      const rightEmp = i < gameState.maxSlots - 1 ? gameState.slots[i + 1] : null;
+
+      // 河南减缓左右相邻工位蓄力条增速（-40%）
+      if ((leftEmp && leftEmp.type === 'henan') || (rightEmp && rightEmp.type === 'henan')) {
+        chargeSpeed *= 0.60;
+      }
+
+      // 组合技对蓄力速率的修正（南北双煞仅抑制辽宁点子条，不拖慢广东准点下班）
+      gameState.activeSynergies.forEach(s => {
+        if ((s.idxA === i || s.idxB === i) && s.ideaRateMod) {
+          if (s.name.startsWith('南北双煞') && emp.type === 'guangdong') return;
+          chargeSpeed *= Math.max(0.12, 1 + s.ideaRateMod);
+        }
+      });
+
+      if (chargeSpeed > 0 && emp.slackTimer <= 0) {
+        emp.ideaCharge = Math.min(100, emp.ideaCharge + chargeSpeed * dt);
+        if (emp.ideaCharge >= 100) {
+          triggerFullChargeSkill(emp, i);
+        }
+      }
+    }
+
+    // 灵感点小数积累池
+    gameState._ideaFrac = (gameState._ideaFrac || 0) + ideaPtRate * dt;
+    if (gameState._ideaFrac >= 1) {
+      const gained = Math.floor(gameState._ideaFrac);
+      gameState._ideaFrac -= gained;
+      gameState.ideaPoints += gained;
+      addLog(`💡 办公室氛围融洽，自然涌现出 +${gained} 点神秘灵感！`, 'syn');
+    }
+
+    const netRate = totalRevRate - totalSalRate;
+    gameState.profit += netRate * dt;
+    gameState.stability = Math.max(0, Math.min(100, gameState.stability + stabDeltaRate * dt));
+
+    gameState.lastRevRate = totalRevRate;
+    gameState.lastSalRate = totalSalRate;
+    gameState.lastNetProfitRate = netRate;
+
+    // 胜负判定：达到收益目标或倒计时结束立即触发结算
+    if (gameState.stability <= 0) {
+      finishLevel(false, '办公室秩序彻底归零，全员拉横幅罢工，部门被总部接管！');
+    } else if (gameState.profit >= gameState.profitTarget) {
+      const earlyBonus = Math.round(gameState.timeLeft * 2);
+      if (earlyBonus > 0) gameState.profit += earlyBonus;
+      finishLevel(
+        true,
+        `提前达成季度盈利目标！剩余 ${gameState.timeLeft.toFixed(1)}s 额外获颁效率奖金 +$${earlyBonus}！`
+      );
+    } else if (gameState.timeLeft <= 0) {
+      finishLevel(false, `季度考核时间到，部门净盈利 $${Math.floor(gameState.profit).toLocaleString()} 未能达到目标 $${gameState.profitTarget.toLocaleString()}。`);
+    }
+  }
+
+  function finishLevel(isWin, reasonText) {
+    gameState.ended = true;
+    gameState.paused = true;
+    syncStartPauseButton();
+    if (isWin) {
+      RetroAudio.win();
+    } else {
+      RetroAudio.lose();
+    }
+
+    const titlebar = document.getElementById('end-titlebar');
+    const titleEl = document.getElementById('end-title');
+    const bodyEl = document.getElementById('end-body');
+    const actEl = document.getElementById('end-actions');
+
+    titlebar.style.background = isWin
+      ? 'linear-gradient(90deg, #1b5e20, #43a047)'
+      : 'linear-gradient(90deg, #8e0000, #d32f2f)';
+    titleEl.textContent = isWin
+      ? `✅ ${gameState.levelCfg.title} · 考核通过！`
+      : `❌ ${gameState.levelCfg.title} · 审计失败`;
+
+    bodyEl.innerHTML = `
+      <p style="margin-top:0;"><strong>${reasonText}</strong></p>
+      <div>最终净盈利：<strong>$${Math.floor(gameState.profit).toLocaleString()}</strong> / 目标 $${gameState.profitTarget.toLocaleString()}</div>
+      <div>剩余办公室秩序：<strong>${Math.round(gameState.stability)}%</strong></div>
+      <div>当前保留编制人数：<strong>${gameState.slots.filter(Boolean).length + gameState.bench.length} 人</strong>（过关将全员继承至下一阶段）</div>
+    `;
+
+    if (isWin && gameState.level < LEVEL_CONFIGS.length) {
+      actEl.innerHTML = `
+        <button class="win-btn" onclick="resetGame(${gameState.level}, false)">重玩本关</button>
+        <button class="win-btn win-btn-primary" onclick="resetGame(${gameState.level + 1}, true)">继承编队进入下一关 ▶</button>
+      `;
+    } else if (isWin) {
+      actEl.innerHTML = `
+        <button class="win-btn win-btn-primary" onclick="resetGame(1, false)">🎉 恭喜通关试玩版全部 7 关！重新开始</button>
+      `;
+    } else {
+      actEl.innerHTML = `
+        <button class="win-btn win-btn-primary" onclick="resetGame(${gameState.level}, false)">↻ 重置本关再次挑战</button>
+      `;
+    }
+
+    document.getElementById('end-modal').style.display = 'flex';
+  }
+
+  /* ==========================================================================
+     8. 员工交互、工位调换、休息室与猎头市场
+     ========================================================================== */
+  function executeEmployeeAction(idx, actionType) {
+    const emp = gameState.slots[idx];
+    if (!emp || gameState.ended) return;
+
+    if (actionType === 'scold') {
+      emp.stats.scoldCount += 1;
+      const inTutorial = gameState.tutorialPhase && gameState.tutorialPhase !== 'done';
+      // 约谈开喷有概率直接刺激员工拍桌子离职（蓄力条越高概率略高，新手引导期保护不离职）
+      const quitChance = inTutorial ? 0 : (0.16 + (emp.ideaCharge / 100) * 0.14);
+      if (Math.random() < quitChance) {
+        gameState.slots[idx] = null;
+        gameState.stability = Math.max(0, gameState.stability - 7);
+        RetroAudio.warn();
+        const reason = '遭到主管约谈开喷刺激，怒而拍桌子离职';
+        showDepartureNotice(emp.name, reason);
+        addLog(`💢 约谈过火！【${emp.name}】受不了主管开喷，当场收拾东西怒而离职（秩序 -7%）！`, 'warn');
+        evaluateSynergies(true);
+        renderSlots();
+        updateHUD();
+        return;
+      }
+
+      RetroAudio.scold();
+      if (emp.type === 'liaoning') {
+        const bonus = Math.round(60 + emp.ideaCharge * 1.1);
+        gameState.profit += bonus;
+        emp.stats.earned += bonus;
+        emp.ideaCharge = 0;
+        emp.stats.events.push(`被约谈敲打后方案落地创收 +$${bonus}`);
+        addLog(`📢 约谈开喷！【${emp.name}】收起花活踏实落地，清零点子条并创收 +$${bonus}！`, 'syn');
+      } else if (emp.type === 'henan') {
+        emp.ideaCharge = Math.min(100, emp.ideaCharge + 35);
+        gameState.stability = Math.max(0, gameState.stability - 8);
+        emp.stats.events.push('老实干活却遭约谈开喷，委屈值暴涨');
+        addLog(`😔 喷错人了！【${emp.name}】一直在默默扛活，被喷后委屈值暴涨且秩序 -8%！`, 'warn');
+      } else {
+        const reduced = Math.min(emp.ideaCharge, 45);
+        emp.ideaCharge -= reduced;
+        emp.slackTimer = 0;
+        gameState.stability = Math.max(0, gameState.stability - 4);
+        emp.stats.events.push('遭到主管约谈敲打，收敛了蓄力进度');
+        addLog(`📢 约谈敲打！【${emp.name}】蓄力进度降低 ${Math.round(reduced)}%（办公室秩序 -4%）。`, 'normal');
+      }
+    }
+
+    renderSlots();
+    updateHUD();
+  }
+
+  function swapSlot(idx, dir) {
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= gameState.maxSlots) return;
+    const temp = gameState.slots[idx];
+    gameState.slots[idx] = gameState.slots[targetIdx];
+    gameState.slots[targetIdx] = temp;
+    evaluateSynergies(true);
+    renderSlots();
+  }
+
+  function moveToBench(idx) {
+    const emp = gameState.slots[idx];
+    if (!emp) return;
+    gameState.slots[idx] = null;
+    emp.slackTimer = 0;
+    gameState.bench.push(emp);
+    addLog(`💤 【${emp.name}】已调入【待命员工休息室】（待命期间免发工资）。`, 'normal');
+    evaluateSynergies(true);
+    renderSlots();
+    renderBench();
+  }
+
+  function deployFromBench(bIdx) {
+    const emp = gameState.bench[bIdx];
+    if (!emp) return;
+    const emptyIdx = gameState.slots.findIndex(s => s === null);
+    if (emptyIdx === -1) {
+      addLog('⚠️ 当前所有工位均已满员，请先将一位员工调入休息室或辞退。', 'warn');
+      return;
+    }
+    gameState.bench.splice(bIdx, 1);
+    gameState.slots[emptyIdx] = emp;
+    addLog(`⚡ 【${emp.name}】从休息室调入 0${emptyIdx + 1} 号工位上岗！`, 'syn');
+    evaluateSynergies(true);
+    renderSlots();
+    renderBench();
+    advanceTutorialOnAction('slot_occupied', emp.type);
+  }
+
+  function fireEmployee(idx) {
+    const emp = gameState.slots[idx];
+    if (!emp) return;
+    gameState.slots[idx] = null;
+    const reason = '主管主动解除劳动合同（辞退）';
+    showDepartureNotice(emp.name, reason);
+    addLog(`📤 已解除与【${emp.name}】的劳动合同，0${idx + 1} 号工位已腾空。`, 'warn');
+    evaluateSynergies(true);
+    renderSlots();
+  }
+
+  function fireBenchEmployee(bIdx) {
+    const emp = gameState.bench[bIdx];
+    if (!emp) return;
+    gameState.bench.splice(bIdx, 1);
+    const reason = '待命期间被主管解除劳动合同（辞退）';
+    showDepartureNotice(emp.name, reason);
+    addLog(`📤 已解除待命员工【${emp.name}】的劳动合同。`, 'warn');
+    renderBench();
+  }
+
+  function refreshMarket(costMoney = false) {
+    if (costMoney) {
+      if (gameState.profit < 40) {
+        addLog('⚠️ 部门净盈利不足 $40，无法刷新猎头简历池。', 'warn');
+        return;
+      }
+      gameState.profit -= 40;
+      addLog('🔄 支付 -$40 猎头加急费，已刷新简历池。', 'normal');
+    }
+
+    const pool = gameState.levelCfg.pool;
+    const picks = [];
+    for (let i = 0; i < 3; i++) {
+      const t = pool[Math.floor(Math.random() * pool.length)];
+      const base = ARCHETYPES[t];
+      picks.push({
+        type: t,
+        signBonus: Math.round(base.baseSalary * 5.2)
+      });
+    }
+    gameState.market = picks;
+    renderMarket();
+    updateHUD();
+  }
+
+  function hireCandidate(mIdx) {
+    const item = gameState.market[mIdx];
+    if (!item) return;
+    if (gameState.profit < item.signBonus) {
+      addLog(`⚠️ 部门净盈利不足 $${item.signBonus}，无法支付签约金！`, 'warn');
+      return;
+    }
+
+    gameState.profit -= item.signBonus;
+    const emp = createEmployeeInstance(item.type);
+    const emptyIdx = gameState.slots.findIndex(s => s === null);
+
+    if (emptyIdx !== -1) {
+      gameState.slots[emptyIdx] = emp;
+      RetroAudio.hire();
+      addLog(`🤝 签约【${emp.name}】（-$${item.signBonus}），直接入驻 0${emptyIdx + 1} 号工位！`, 'syn');
+      evaluateSynergies(true);
+      renderSlots();
+      advanceTutorialOnAction('slot_occupied', item.type);
+    } else {
+      gameState.bench.push(emp);
+      RetroAudio.hire();
+      addLog(`🤝 签约【${emp.name}】（-$${item.signBonus}），工位已满，已安排至【员工休息室】！`, 'normal');
+      renderBench();
+    }
+
+    gameState.market.splice(mIdx, 1);
+    renderMarket();
+    updateHUD();
+  }
+
+  function renderMarket() {
+    const el = document.getElementById('market-list');
+    if (!el) return;
+    if (gameState.market.length === 0) {
+      el.innerHTML = `<div class="win-inset-gray" style="padding:10px; text-align:center; color:#555;">本批简历已签约完毕，点击右上角刷新</div>`;
+      return;
+    }
+
+    el.innerHTML = gameState.market.map((item, idx) => {
+      const info = ARCHETYPES[item.type];
+      return `
+        <div class="win-outset resume-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+            <strong style="color:#000080;">${info.name}</strong>
+            <span class="tag-badge">${info.region}</span>
+          </div>
+          <div style="font-size:11px; margin-bottom:4px;">
+            营收 <strong style="color:#006600;">+$${info.baseRev}/s</strong> ｜ 工资 <strong style="color:#a00;">-$${info.baseSalary}/s</strong>
+          </div>
+          <div style="margin-bottom:4px;">
+            ${info.tags.map(t => `<span class="tag-badge">${t}</span>`).join('')}
+          </div>
+          <div style="font-size:11px; color:#333; line-height:1.4; margin-bottom:6px;">
+            ${info.desc}
+          </div>
+          <button class="win-btn win-btn-primary" style="width:100%;" onclick="hireCandidate(${idx})">
+            ✍️ 签约入职 (-$${item.signBonus})
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBench() {
+    const countEl = document.getElementById('bench-count');
+    const listEl = document.getElementById('bench-list');
+    if (!countEl || !listEl) return;
+
+    countEl.textContent = `${gameState.bench.length} 人待命中`;
+    if (gameState.bench.length === 0) {
+      listEl.innerHTML = `<div style="font-size:11px; color:#666; padding:2px 4px;">休息室暂无待命员工（点击工位卡片上的【💤 待命】可暂存员工并保留到下一关）</div>`;
+      return;
+    }
+
+    listEl.innerHTML = gameState.bench.map((emp, bIdx) => `
+      <div class="win-outset" style="padding:4px 6px; background:#f3f0f8; display:flex; align-items:center; gap:5px; font-size:11px;">
+        <span style="display:inline-block; width:8px; height:8px; background:${emp.color};"></span>
+        <strong>${emp.name}</strong>
+        <button class="win-btn" style="padding:1px 5px; font-size:10px;" onclick="openDossierModal(${emp.uid})" title="查看档案">📋</button>
+        <button class="win-btn win-btn-start" style="padding:1px 6px; font-size:10px;" onclick="deployFromBench(${bIdx})">⚡ 上岗</button>
+        <button class="win-btn win-btn-danger" style="padding:1px 5px; font-size:10px;" onclick="fireBenchEmployee(${bIdx})" title="辞退">✕</button>
+      </div>
+    `).join('');
+  }
+
+  /* ==========================================================================
+     9. 左侧工位渲染与高频局内数值更新（防 DOM 抖动）
+     ========================================================================== */
+  function renderSlots() {
+    const container = document.getElementById('slots-container');
+    const capBadge = document.getElementById('slots-cap-badge');
+    if (!container) return;
+
+    const activeCount = gameState.slots.filter(Boolean).length;
+    if (capBadge) capBadge.textContent = `${activeCount} / ${gameState.maxSlots} 工位`;
+
+    let html = '';
+    for (let i = 0; i < gameState.maxSlots; i++) {
+      const emp = gameState.slots[i];
+      if (!emp) {
+        html += `
+          <div class="win-inset-gray" style="padding:14px 8px; text-align:center; color:#555;">
+            <div style="font-weight:bold; margin-bottom:3px;">[ 0${i + 1} 号空工位 ]</div>
+            <div style="font-size:11px;">可从右侧猎头市场签约入职，或从待命休息室调派上岗</div>
+          </div>
+        `;
+        continue;
+      }
+
+      const chargePct = Math.round(emp.ideaCharge);
+      const isAlert = chargePct >= 80;
+      const barColor = chargePct >= 80 ? '#d32f2f' : (chargePct >= 50 ? '#f57c00' : '#2e7d32');
+
+      html += `
+        <div id="slot-card-${i}" class="win-outset emp-card ${isAlert ? 'alert-border' : ''}">
+          <div class="emp-header">
+            <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+              <span style="background:#000080; color:#fff; padding:1px 4px; font-size:10px;">0${i + 1}</span>
+              <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${emp.name}</strong>
+            </div>
+            <div style="display:flex; gap:2px; flex-shrink:0;">
+              <button class="win-btn" style="padding:1px 4px; font-size:10px;" onclick="openDossierModal(${emp.uid})" title="查看机密档案">📋</button>
+              <button class="win-btn" style="padding:1px 4px; font-size:10px;" onclick="swapSlot(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="左移工位">◀</button>
+              <button class="win-btn" style="padding:1px 4px; font-size:10px;" onclick="swapSlot(${i}, 1)" ${i === gameState.maxSlots - 1 ? 'disabled' : ''} title="右移工位">▶</button>
+              <button class="win-btn" style="padding:1px 5px; font-size:10px;" onclick="moveToBench(${i})" title="调入待命休息室">💤 待命</button>
+              <button class="win-btn win-btn-danger" style="padding:1px 4px; font-size:10px;" onclick="fireEmployee(${i})" title="辞退">✕</button>
+            </div>
+          </div>
+
+          <div style="font-size:11px; margin-bottom:4px; display:flex; justify-content:space-between;">
+            <span>营收 <strong style="color:#006600;">+$${emp.baseRev}/s</strong> ｜ 工资 <strong style="color:#a00;">-$${emp.baseSalary}/s</strong></span>
+            <span id="slot-status-${i}" style="color:#6a1b9a; font-weight:bold;">${emp.slackTimer > 0 ? '🍵 暂停中' : '💼 工作中'}</span>
+          </div>
+
+          <div style="margin-bottom:5px;">
+            <div style="display:flex; justify-content:space-between; font-size:10.5px;">
+              <span>${emp.riskLabel}</span>
+              <strong id="slot-charge-txt-${i}">${chargePct}%</strong>
+            </div>
+            <div class="progress-track" style="height:8px;">
+              <div id="slot-charge-bar-${i}" class="progress-fill" style="width:${chargePct}%; background:${barColor};"></div>
+            </div>
+          </div>
+
+          <div style="font-size:10.5px; color:#333; line-height:1.35; margin-bottom:5px;">
+            ${emp.desc}
+          </div>
+
+          <div style="display:flex; gap:5px;">
+            <button class="win-btn" style="flex:1; font-size:11px;" onclick="executeEmployeeAction(${i}, 'scold')">
+              📢 约谈开喷
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
+
+  function updateSlotProgressFast() {
+    const hasBeijing = gameState.slots.some(e => e && e.type === 'beijing');
+    for (let i = 0; i < gameState.maxSlots; i++) {
+      const emp = gameState.slots[i];
+      if (!emp) continue;
+      const card = document.getElementById(`slot-card-${i}`);
+      if (!card) {
+        renderSlots();
+        return;
+      }
+      const chargePct = Math.round(emp.ideaCharge);
+      const isAlert = chargePct >= 80;
+      card.classList.toggle('alert-border', isAlert);
+
+      const txt = document.getElementById(`slot-charge-txt-${i}`);
+      const bar = document.getElementById(`slot-charge-bar-${i}`);
+      const st = document.getElementById(`slot-status-${i}`);
+      if (txt) txt.textContent = `${chargePct}%`;
+      if (bar) {
+        bar.style.width = `${chargePct}%`;
+        bar.style.background = chargePct >= 80 ? '#d32f2f' : (chargePct >= 50 ? '#f57c00' : '#2e7d32');
+      }
+      if (st) {
+        const leftEmp = i > 0 ? gameState.slots[i - 1] : null;
+        const rightEmp = i < gameState.maxSlots - 1 ? gameState.slots[i + 1] : null;
+        const hasHenanBuff = (leftEmp && leftEmp.type === 'henan') || (rightEmp && rightEmp.type === 'henan');
+        const hasHebeiBuff = ((leftEmp && leftEmp.type === 'hebei') || (rightEmp && rightEmp.type === 'hebei')) && emp.ideaCharge > 2;
+
+        if (emp.slackTimer > 0 || gameState.globalFreezeTimer > 0) {
+          st.textContent = '🍵 暂停创收中';
+          st.style.color = '#757575';
+        } else if (hasHebeiBuff) {
+          st.textContent = '🛡️ 河北吸压中';
+          st.style.color = '#1565c0';
+        } else if (hasHenanBuff) {
+          st.textContent = '🌾 河南降速中';
+          st.style.color = '#2e7d32';
+        } else if (emp.type === 'jiangxi' && chargePct >= 30) {
+          const mult = (1 + (emp.ideaCharge / 100) * 0.65).toFixed(2);
+          st.textContent = `🌶️ 辣度 ${mult}x 营收`;
+          st.style.color = '#c62828';
+        } else if (hasBeijing && emp.type !== 'beijing') {
+          st.textContent = '🏛️ 大院光环 +12%';
+          st.style.color = '#6a1b9a';
+        } else {
+          st.textContent = '💼 正常创收';
+          st.style.color = '#6a1b9a';
+        }
+      }
+    }
+  }
+
+  function updateHUD() {
+    const profitEl = document.getElementById('hud-profit');
+    const rateEl = document.getElementById('hud-rate');
+    const profitBar = document.getElementById('hud-profit-bar');
+    const profitPctEl = document.getElementById('hud-profit-pct');
+    const stabEl = document.getElementById('hud-stab');
+    const stabBar = document.getElementById('hud-stab-bar');
+    const timerEl = document.getElementById('hud-timer');
+    const ideaEl = document.getElementById('hud-idea-inline');
+
+    const curProfit = Math.floor(gameState.profit);
+    const pct = Math.max(0, Math.min(100, Math.round((curProfit / gameState.profitTarget) * 100)));
+
+    if (profitEl) {
+      profitEl.textContent = `$${curProfit.toLocaleString()} / $${gameState.profitTarget.toLocaleString()}`;
+      profitEl.style.color = curProfit >= gameState.profitTarget ? '#006600' : (curProfit < 0 ? '#c62828' : '#000080');
+    }
+    if (rateEl) {
+      const net = Math.round(gameState.lastNetProfitRate);
+      rateEl.textContent = `营收 +$${Math.round(gameState.lastRevRate)}/s | 工资 -$${Math.round(gameState.lastSalRate)}/s | 净 ${net >= 0 ? '+' : ''}$${net}/s`;
+    }
+    if (profitBar) profitBar.style.width = `${pct}%`;
+    if (profitPctEl) profitPctEl.textContent = `完成度 ${pct}%`;
+
+    const stabVal = Math.round(gameState.stability);
+    if (stabEl) {
+      stabEl.textContent = `${stabVal}%`;
+      stabEl.style.color = stabVal <= 30 ? '#c62828' : '#006600';
+    }
+    if (stabBar) {
+      stabBar.style.width = `${stabVal}%`;
+      stabBar.style.background = stabVal <= 30 ? '#d32f2f' : (stabVal <= 60 ? '#f57c00' : '#2e7d32');
+    }
+
+    if (timerEl) {
+      timerEl.textContent = `${gameState.timeLeft.toFixed(1)}s`;
+      timerEl.style.color = gameState.timeLeft <= 10 ? '#c62828' : '#000080';
+    }
+    if (ideaEl) {
+      ideaEl.textContent = `💡 ${gameState.ideaPoints}`;
+    }
+  }
+
+  function addLog(msg, type = 'normal') {
+    const box = document.getElementById('terminal-log');
+    if (!box) return;
+    const now = new Date();
+    const ts = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    const div = document.createElement('div');
+    div.className = `log-line log-${type}`;
+    div.textContent = `[${ts}] ${msg}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function togglePause() {
+    if (gameState.ended) return;
+    if (!gameState.roundStarted) {
+      gameState.roundStarted = true;
+      gameState.paused = false;
+      syncStartPauseButton();
+      document.getElementById('hud-stage-desc').textContent = '运营进行中：请盯紧员工蓄力条并利用邻座连携达标！';
+      document.getElementById('taskbar-stage-info').textContent =
+        `当前关卡: ${gameState.levelCfg.title} (目标 $${gameState.profitTarget.toLocaleString()}) · 运营中`;
+      addLog(`🚀 战前编队完成，${gameState.levelCfg.title} 正式开始运营！`, 'syn');
+      advanceTutorialOnAction('round_started');
+      return;
+    }
+    gameState.paused = !gameState.paused;
+    syncStartPauseButton();
+    addLog(gameState.paused ? '⏸ 终端已暂停。' : '▶ 终端已恢复运营。', 'normal');
+  }
+
+  /* ==========================================================================
+     10. 灵感商店系统（仅随机事件 + 定向招募，开启时自动暂停）
+     ========================================================================== */
+  let wasPausedBeforeModal = false;
+
+  const IDEA_RANDOM_EVENTS = [
+    {
+      title: '🍲 食堂菜单大优化（川粤专场）',
+      desc: '后勤部连夜上线了地道老火靓汤与现炒川菜，大大抚慰了嗜吃如命的川粤同事！',
+      effectText: '受影响地区：【西南·四川】【华南·广东】—— 在岗与待命的对应员工蓄力条全部清零，并恢复 +8% 办公室秩序！',
+      apply: () => {
+        let hit = 0;
+        [...gameState.slots.filter(Boolean), ...gameState.bench].forEach(e => {
+          if (e.type === 'sichuan' || e.type === 'guangdong') {
+            e.ideaCharge = 0;
+            e.slackTimer = 0;
+            hit++;
+          }
+        });
+        gameState.stability = Math.min(100, gameState.stability + 8);
+        return hit;
+      }
+    },
+    {
+      title: '🧣 北方暖气与防燥补贴（黑吉辽冀京）',
+      desc: '行政部给北方同事发放了加湿器与大红袍热茶，瞬间平息了大家的燥火与方案焦灼！',
+      effectText: '受影响地区：【东北·辽宁】【华北·河北】【华北·北京】—— 对应员工蓄力条全部清零！',
+      apply: () => {
+        let hit = 0;
+        [...gameState.slots.filter(Boolean), ...gameState.bench].forEach(e => {
+          if (e.type === 'liaoning' || e.type === 'hebei' || e.type === 'beijing') {
+            e.ideaCharge = 0;
+            hit++;
+          }
+        });
+        return hit;
+      }
+    },
+    {
+      title: '☕ 长三角冰美式续命包（苏浙赣）',
+      desc: '下午三点准时送达冰美式与解辣酸梅汤，缓解了华东同事的内耗与辣度过载！',
+      effectText: '受影响地区：【华东·江苏】【华东·浙江】【华东·江西】—— 对应员工蓄力条全部清零，并直接创收 +$110！',
+      apply: () => {
+        let hit = 0;
+        [...gameState.slots.filter(Boolean), ...gameState.bench].forEach(e => {
+          if (e.type === 'jiangsu' || e.type === 'zhejiang' || e.type === 'jiangxi') {
+            e.ideaCharge = 0;
+            hit++;
+          }
+        });
+        gameState.profit += 110;
+        return hit;
+      }
+    },
+    {
+      title: '🎤 华中联谊麦霸之夜（豫湘）',
+      desc: '下班团建包场唱响经典老歌，释放了中原与湘江同事攒了一周的压力！',
+      effectText: '受影响地区：【华中·河南】【华中·湖南】—— 对应员工蓄力条全部清零，且办公室秩序 +10%！',
+      apply: () => {
+        let hit = 0;
+        [...gameState.slots.filter(Boolean), ...gameState.bench].forEach(e => {
+          if (e.type === 'henan' || e.type === 'hunan') {
+            e.ideaCharge = 0;
+            hit++;
+          }
+        });
+        gameState.stability = Math.min(100, gameState.stability + 10);
+        return hit;
+      }
+    }
+  ];
+
+  function openIdeaShopModal() {
+    wasPausedBeforeModal = gameState.paused;
+    gameState.paused = true;
+    syncStartPauseButton();
+
+    document.getElementById('shop-event-result').innerHTML =
+      `<span style="color:#555;">点击上方按钮消耗 1💡 抽取随机事件，抽取后将在此显示具体事件文案与受影响地区说明。</span>`;
+    renderIdeaShopState();
+    document.getElementById('idea-shop-modal').style.display = 'flex';
+  }
+
+  function closeIdeaShopModal() {
+    document.getElementById('idea-shop-modal').style.display = 'none';
+    const uuzOpen = document.getElementById('uuz-guide-box').style.display === 'block';
+    if (!wasPausedBeforeModal && !gameState.ended && gameState.roundStarted && !uuzOpen) {
+      gameState.paused = false;
+    }
+    syncStartPauseButton();
+  }
+
+  function renderIdeaShopState() {
+    document.getElementById('shop-idea-count').textContent = `💡 ${gameState.ideaPoints}`;
+    const btnEvent = document.getElementById('shop-btn-event');
+    if (btnEvent) btnEvent.disabled = gameState.ideaPoints < 1;
+
+    const hhList = document.getElementById('shop-headhunt-list');
+    if (hhList) {
+      hhList.innerHTML = gameState.levelCfg.pool.map(t => {
+        const info = ARCHETYPES[t];
+        return `
+          <button class="win-btn" ${gameState.ideaPoints < 2 ? 'disabled' : ''} onclick="buyIdeaHeadhunt('${t}')">
+            🎯 挖角 ${info.name} (2💡)
+          </button>
+        `;
+      }).join('');
+    }
+  }
+
+  function buyIdeaRandomEvent() {
+    if (gameState.ideaPoints < 1) return;
+    gameState.ideaPoints -= 1;
+    RetroAudio.idea();
+    const ev = IDEA_RANDOM_EVENTS[Math.floor(Math.random() * IDEA_RANDOM_EVENTS.length)];
+    const hitCount = ev.apply();
+
+    document.getElementById('shop-event-result').innerHTML = `
+      <div style="background:#fff; border:1px solid #888; padding:6px;">
+        <div style="font-weight:bold; color:#000080; margin-bottom:3px;">${ev.title}</div>
+        <div style="margin-bottom:3px;">${ev.desc}</div>
+        <div style="color:#006600; font-weight:bold;">${ev.effectText}（本次命中 ${hitCount} 名员工）</div>
+      </div>
+    `;
+
+    addLog(`🎲 消耗 1💡 触发随机事件【${ev.title}】，命中 ${hitCount} 名相关地区员工！`, 'syn');
+    renderSlots();
+    renderBench();
+    updateHUD();
+    renderIdeaShopState();
+  }
+
+  function buyIdeaHeadhunt(typeKey) {
+    if (gameState.ideaPoints < 2) return;
+    gameState.ideaPoints -= 2;
+    const emp = createEmployeeInstance(typeKey);
+    const emptyIdx = gameState.slots.findIndex(s => s === null);
+    if (emptyIdx !== -1) {
+      gameState.slots[emptyIdx] = emp;
+      addLog(`🎯 消耗 2💡 定向猎头成功！【${emp.name}】空降入驻 0${emptyIdx + 1} 号工位！`, 'syn');
+      evaluateSynergies(true);
+      renderSlots();
+      advanceTutorialOnAction('slot_occupied', typeKey);
+    } else {
+      gameState.bench.push(emp);
+      addLog(`🎯 消耗 2💡 定向猎头成功！【${emp.name}】已安排至【待命员工休息室】！`, 'syn');
+      renderBench();
+    }
+    updateHUD();
+    renderIdeaShopState();
+  }
+
+  /* ==========================================================================
+     11. 员工机密档案系统（含详细生平故事 + 核心技能说明 + 不剧透连携）
+     ========================================================================== */
+  const DETAILED_BIO_STORIES = {
+    liaoning: '出身东北老工业基地大厂子弟家庭，从小在厂区大院和澡堂子文化里耳濡目染，天生自带一股“啥事都能整出花活”的幽默感和执行冲劲。入职控制局前曾在三家创业公司担任项目统筹，总能在死气沉沉的周会上突然拍桌子提出脑洞大开的奇招——只不过这奇招一半能直接帮公司拿大奖，另一半则会让财务连夜加班改报表。',
+    guangdong: '成长于珠三角外贸工厂与早茶文化交织的务实家庭，从小信奉“讲多无谓，做野最实际”。来控制局之前在深圳华强北和广州十三行摸爬滚打多年，对投入产出比有着近乎本能的直觉。他从不参与任何形式主义的内卷，每天准时高效完成手里每一分产值，一到下班点就拎包走人喝靓汤，绝不拖泥带水。',
+    jiangsu: '一份极为特殊的“十三太保联合编制档案”——名义上同属经济大省江苏，内部却暗流涌动着苏南与苏北互不服气的较量。入职前他们各自在苏锡常与徐淮盐扬带过顶尖团队，每个人都觉得自己才是全宇宙中心。平时勉强维持表面和平，一旦内部压力积攒到临界点，便会当场一分为二各自为战。',
+    henan: '来自中原腹地农耕文化深厚的朴实大家庭，性格厚道沉稳、吃苦耐劳。入职控制局前在大型基建与物流枢纽干了五年调度，习惯了把别人不愿干的脏活累活默默捡起来扛在肩上。他很少主动邀功，也最怕被人指着鼻子冤枉；只要团队真诚待他，他就会在关键时刻把积攒的全部能量化作实打实的丰厚回报。',
+    jiangxi: '生长在赣鄱大地无辣不欢的硬核家庭，平时话不多、性格低调内敛，但骨子里藏着一股极其猛烈的胜负欲。入职前曾是华东某电商仓储系统的核心技术骨干，越是高压冲刺越能爆发出惊人的手速。唯一需要注意的是，千万别让他把“辣度”憋到满格，否则键盘敲冒烟的同时还会把左右邻居全吓停。',
+    sichuan: '成长于天府之国慢节奏茶馆街区，从小就练就了一身“天塌下来先喝口盖碗茶”的顶级松弛感。入职前在成都做独立文创策划，虽然自己对疯狂搞钱没什么执念，但只要往办公室一坐，整层楼剑拔弩张的火药味都会神奇地消散。不过一旦让他把“耍起”进度攒满，他就会彻底进入只喝茶不干活的巴适模式。',
+    hebei: '燕赵大地走出来的硬汉，自小受京畿重地“顾全大局、默默奉献”的家风熏陶。入职前在华北能源与重工企业负责安全生产调度，最擅长在危机爆发前主动把周边同事的压力揽到自己身上。他是整个办公室最可靠的防波堤，但扛的雷太多也容易触发环保限产整改。',
+    beijing: '在北京大院和胡同文化里长大的资源型人才，见多识广、说话讲究“局气”和“格局”。入职控制局前混迹于各类峰会论坛与大型总包项目，手里握着厚厚一沓人脉资源，只要往工位一坐就能给全公司抬高业务天花板。唯一的毛病是时不时犯“向上管理瘾”，条满就爱拍板让全组暂停对齐。',
+    zhejiang: '出生在民营经济最活跃的浙商家庭，从大学寝室就开始折腾跨境电商与直播带货，满脑子都是“流量转化”和“现金流闭环”。入职控制局后，她把整套直播间玩法搬进了工位，只要团队里有现成的创意灵感，她就能瞬间上链接变成真金白银。',
+    hunan: '在湘江边电视湘军与文创热浪中成长起来的金牌策划，天生对社会情绪和爆款热搜有着雷达般的敏锐度。入职前曾操盘过多档现象级综艺，脑子里的点子像连珠炮一样往外蹦，隔三差五就能在办公室整出一波全网刷屏的策划事件。'
+  };
+
+  function openDossierModal(targetUid = null) {
+    wasPausedBeforeModal = gameState.paused;
+    gameState.paused = true;
+    syncStartPauseButton();
+
+    const roster = [...gameState.slots.filter(Boolean), ...gameState.bench];
+    const tabsEl = document.getElementById('dossier-tabs');
+    const contentEl = document.getElementById('dossier-content');
+
+    if (roster.length === 0) {
+      tabsEl.innerHTML = '';
+      contentEl.innerHTML = `<div style="padding:16px; text-align:center; color:#555;">当前部门尚未签约任何员工，请先从右侧猎头简历池招募人才。</div>`;
+      document.getElementById('dossier-modal').style.display = 'flex';
+      return;
+    }
+
+    const activeEmp = roster.find(e => e.uid === targetUid) || roster[0];
+    tabsEl.innerHTML = roster.map(emp => `
+      <button class="win-btn ${emp.uid === activeEmp.uid ? 'win-btn-primary' : ''}" onclick="openDossierModal(${emp.uid})">
+        ${emp.name}
+      </button>
+    `).join('');
+
+    const isOnSlot = gameState.slots.some(s => s && s.uid === activeEmp.uid);
+    const bioStory = DETAILED_BIO_STORIES[activeEmp.type] || '档案履历正在整理中。';
+    const eventLogs = activeEmp.stats.events.length > 0
+      ? activeEmp.stats.events.map(ev => `<li>${ev}</li>`).join('')
+      : '<li>入职以来暂无重大异常波动，表现平稳。</li>';
+
+    contentEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ccc; padding-bottom:6px; margin-bottom:8px;">
+        <div>
+          <strong style="font-size:15px; color:#000080;">${activeEmp.name}</strong>
+          <span class="tag-badge" style="margin-left:6px;">${activeEmp.region}</span>
+          <span class="tag-badge">${isOnSlot ? '🏢 在岗执勤中' : '🛋️ 休息室待命中'}</span>
+        </div>
+        <span style="font-family:var(--font-mono); color:#555;">编号：${activeEmp.code}</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:#f0f0f0; padding:6px; border:1px solid #ccc; margin-bottom:8px; font-size:11.5px;">
+        <div>基础营收：<strong>+$${activeEmp.baseRev}/s</strong></div>
+        <div>基础工资：<strong>-$${activeEmp.baseSalary}/s</strong></div>
+        <div>累计创收：<strong>$${Math.floor(activeEmp.stats.earned)}</strong></div>
+        <div>累计在岗：<strong>${Math.round(activeEmp.stats.workSec)}s</strong></div>
+        <div>被约谈次数：<strong>${activeEmp.stats.scoldCount} 次</strong></div>
+        <div>蓄力条类型：<strong>${activeEmp.riskLabel}</strong></div>
+      </div>
+
+      <div style="background:#eef4ff; border-left:3px solid #000080; padding:6px 8px; margin-bottom:8px; font-size:12px;">
+        <strong>⚙️ 核心技能机制档案：</strong><br/>
+        ${activeEmp.desc}
+        <div style="font-size:11px; color:#555; margin-top:3px;">（注：双人邻座连携组合属于机密化学反应，档案库不予收录，需主管在实战排班中自行发掘。）</div>
+      </div>
+
+      <div style="margin-bottom:8px; font-size:12px;">
+        <strong>📖 详细生平故事：</strong><br/>
+        <span style="color:#222;">${bioStory}</span>
+      </div>
+
+      <div style="font-size:11.5px; background:#fafafa; border:1px solid #ddd; padding:6px 8px;">
+        <strong>📝 局内工作大事记：</strong>
+        <ul style="margin:4px 0 4px 18px; padding:0;">${eventLogs}</ul>
+        <div style="color:#880e4f; margin-top:4px;">
+          🎀 <strong>秘书 UUZ 评语：</strong>……${activeEmp.stats.scoldCount >= 2 ? '主管最近经常约谈这位同事呢，注意观察他的蓄力条变化哦。' : '目前状态都在掌控之中，试试把他和不同地区同事排在相邻工位吧。'}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('dossier-modal').style.display = 'flex';
+  }
+
+  function closeDossierModal() {
+    document.getElementById('dossier-modal').style.display = 'none';
+    const uuzOpen = document.getElementById('uuz-guide-box').style.display === 'block';
+    const shopOpen = document.getElementById('idea-shop-modal').style.display === 'block';
+    if (!wasPausedBeforeModal && !gameState.ended && gameState.roundStarted && !uuzOpen && !shopOpen) {
+      gameState.paused = false;
+    }
+    syncStartPauseButton();
+  }
+
+  /* ==========================================================================
+     12. 办公室 2D Canvas 实时监控渲染（含像素小人与头顶动态气泡）
+     ========================================================================== */
+  function resizeCanvas() {
+    const canvas = document.getElementById('office-canvas');
+    if (!canvas || !canvas.parentElement) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+  }
+
+  function drawRoundedBubble(ctx, cx, bottomY, text, bgColor, borderColor, textColor) {
+    ctx.font = 'bold 11px Tahoma, "Microsoft YaHei", sans-serif';
+    const padX = 7;
+    const w = Math.max(44, ctx.measureText(text).width + padX * 2);
+    const h = 20;
+    const x = cx - w / 2;
+    const y = bottomY - h;
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // 气泡小尖角
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, bottomY);
+    ctx.lineTo(cx, bottomY + 5);
+    ctx.lineTo(cx + 4, bottomY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, y + h / 2 + 0.5);
+  }
+
+  function drawOfficeScene(nowMs) {
+    const canvas = document.getElementById('office-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    if (W <= 0 || H <= 0) return;
+
+    // 复古监控室深灰蓝地板网格
+    ctx.fillStyle = '#1b2631';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 28) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, H);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(W, gy);
+      ctx.stroke();
+    }
+
+    // 顶部监控信息条
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(0, 0, W, 22);
+    ctx.fillStyle = gameState.paused ? '#ffd54f' : '#69f0ae';
+    ctx.font = 'bold 11px Consolas, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const statusBanner = !gameState.roundStarted
+      ? '● STANDBY // 战前编队暂停中（请点击开始本轮运营）'
+      : (gameState.paused ? '● PAUSED // 终端已暂停' : '● LIVE CAM // 实时监控运行中');
+    ctx.fillText(statusBanner, 10, 11);
+
+    const n = gameState.maxSlots;
+    const slotW = Math.min(185, (W - 24) / n);
+    const totalW = slotW * n;
+    const startX = (W - totalW) / 2;
+    const deskY = H - 56;
+
+    // 绘制邻座组合技连线光束
+    gameState.activeSynergies.forEach(syn => {
+      const x1 = startX + (syn.idxA + 0.5) * slotW;
+      const x2 = startX + (syn.idxB + 0.5) * slotW;
+      const beamY = deskY - 22;
+
+      ctx.save();
+      ctx.strokeStyle = syn.isNegative ? '#ff5252' : '#00e5ff';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = -(nowMs / 40) % 20;
+      ctx.beginPath();
+      ctx.moveTo(x1, beamY);
+      ctx.lineTo(x2, beamY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 连线中心徽章
+      const midX = (x1 + x2) / 2;
+      ctx.fillStyle = syn.isNegative ? '#b71c1c' : '#004d40';
+      ctx.fillRect(midX - 42, beamY - 9, 84, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9.5px Tahoma, "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(syn.isNegative ? '⚠️ 散装内战' : '⚡ 邻座连携', midX, beamY - 1);
+    });
+
+    // 绘制每个工位与员工像素小人
+    for (let i = 0; i < n; i++) {
+      const cx = startX + (i + 0.5) * slotW;
+      const emp = gameState.slots[i];
+
+      // 工位分区框
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(startX + i * slotW + 4, 28, slotW - 8, H - 36);
+
+      // 工位编号牌
+      ctx.fillStyle = '#90a4ae';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`DESK-0${i + 1}`, cx, H - 14);
+
+      if (!emp) {
+        // 空工位提示
+        ctx.fillStyle = '#546e7a';
+        ctx.fillRect(cx - 28, deskY, 56, 16);
+        ctx.fillStyle = '#cfd8dc';
+        ctx.font = '10px Tahoma, "Microsoft YaHei", sans-serif';
+        ctx.fillText('空工位', cx, deskY + 8);
+        continue;
+      }
+
+      const bob = gameState.paused ? 0 : Math.sin(nowMs / 160 + i) * 2.5;
+      const isAlert = emp.ideaCharge >= 80;
+      const isSlacking = emp.slackTimer > 0 || gameState.globalFreezeTimer > 0;
+
+      // 办公椅背
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(cx - 14, deskY - 26 + bob * 0.5, 28, 24);
+
+      // 身体衣服
+      ctx.fillStyle = emp.color;
+      ctx.fillRect(cx - 12, deskY - 22 + bob, 24, 22);
+
+      // 头部
+      ctx.fillStyle = '#ffe0bd';
+      ctx.fillRect(cx - 10, deskY - 40 + bob, 20, 18);
+
+      // 头发
+      ctx.fillStyle = '#212121';
+      ctx.fillRect(cx - 11, deskY - 43 + bob, 22, 6);
+
+      // 眼睛
+      ctx.fillStyle = '#000';
+      if (isSlacking) {
+        ctx.fillRect(cx - 6, deskY - 31 + bob, 4, 1.5);
+        ctx.fillRect(cx + 2, deskY - 31 + bob, 4, 1.5);
+      } else {
+        ctx.fillRect(cx - 6, deskY - 33 + bob, 3, 3);
+        ctx.fillRect(cx + 3, deskY - 33 + bob, 3, 3);
+      }
+
+      // 办公桌与电脑显示器
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(cx - 34, deskY, 68, 16);
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(cx - 13, deskY - 14, 26, 14);
+      ctx.fillStyle = isSlacking ? '#455a64' : '#29b6f6';
+      ctx.fillRect(cx - 10, deskY - 11, 20, 9);
+
+      // 员工姓名标签
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10.5px Tahoma, "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(emp.name.slice(0, 7), cx, deskY + 25);
+
+      // 头顶动态对话气泡
+      let bubbleText = '';
+      let bBg = '#ffffff';
+      let bBorder = '#333333';
+      let bText = '#111111';
+
+      if (isSlacking) {
+        bubbleText = '🍵 暂停干活中...';
+        bBg = '#eceff1';
+        bBorder = '#607d8b';
+      } else if (isAlert) {
+        bubbleText = `🔥 ${emp.riskLabel} ${Math.round(emp.ideaCharge)}%!`;
+        bBg = '#ffebee';
+        bBorder = '#d32f2f';
+        bText = '#b71c1c';
+      } else {
+        const hasSyn = gameState.activeSynergies.some(s => s.idxA === i || s.idxB === i);
+        const pool = REGION_BUBBLES[emp.type] || { normal: ['努力搬砖中'], highPay: ['配合默契！'] };
+        const arr = hasSyn ? pool.highPay : pool.normal;
+        const phraseIdx = Math.floor((nowMs / 2600 + i) % arr.length);
+        bubbleText = arr[phraseIdx];
+        if (hasSyn) {
+          bBg = '#e0f7fa';
+          bBorder = '#00838f';
+          bText = '#004d40';
+        }
+      }
+
+      drawRoundedBubble(ctx, cx, deskY - 48 + bob, bubbleText, bBg, bBorder, bText);
+    }
+  }
+
+  /* ==========================================================================
+     13. 主动画循环与页面启动入口
+     ========================================================================== */
+  let fastUiAccumulator = 0;
+
+  function mainLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    updateSimulation(dt);
+    drawOfficeScene(timestamp);
+
+    fastUiAccumulator += dt;
+    if (fastUiAccumulator >= 0.2) {
+      fastUiAccumulator = 0;
+      updateSlotProgressFast();
+      updateHUD();
+    }
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  function updateClock() {
+    const el = document.getElementById('win-clock');
+    if (!el) return;
+    const d = new Date();
+    el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  window.onload = function () {
+    resizeCanvas();
+    updateClock();
+    setInterval(updateClock, 15000);
+    resetGame(1, false);
+    requestAnimationFrame(mainLoop);
+  };
+</script>
+</body>
+</html>
